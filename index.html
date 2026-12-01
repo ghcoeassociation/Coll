@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduUnion Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14243b;--muted:#6b7a90;--blue:#3157d5;--cyan:#2cc5bc;--bg:#f3f6fb;--line:#e5eaf2;--white:#fff;--shadow:0 18px 50px #19365b12}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:700}.primary{background:var(--blue);color:#fff}.ghost{background:#edf2ff;color:var(--blue)}.dark{background:#14243b;color:#fff}.small{padding:8px 12px;font-size:13px}.muted{color:var(--muted)}.hide{display:none!important}
+.layout{display:flex;min-height:100vh}.sidebar{width:260px;background:#14243b;color:white;padding:26px 20px;display:flex;flex-direction:column;gap:28px}.brand{display:flex;gap:12px;align-items:center;font-weight:800;font-size:18px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(140deg,#3a64ed,#22c7bb);display:grid;place-items:center;color:white;font-weight:900}.nav{display:grid;gap:8px}.nav button{background:transparent;color:#aebbd0;text-align:left;padding:13px 14px;border-radius:12px;font-weight:600}.nav button.active,.nav button:hover{background:#243955;color:white}.sidebar-foot{margin-top:auto;color:#8da0bb;font-size:12px}.main{flex:1;min-width:0}.topbar{height:78px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px}.topbar .right{display:flex;align-items:center;gap:14px}.avatar{width:38px;height:38px;border-radius:50%;background:#e5edff;color:#3157d5;display:grid;place-items:center;font-weight:800}.content{max-width:1200px;padding:32px;margin:auto}.hero{background:linear-gradient(120deg,#182d4b,#3157d5 70%,#3bc7bf);color:white;padding:30px;border-radius:25px;display:flex;justify-content:space-between;gap:24px;align-items:center;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#ffffff14;right:10%;top:-80px}.hero h1{font-size:clamp(25px,3vw,38px);margin:8px 0}.hero p{color:#e2e9ff;max-width:580px;margin-bottom:20px}.eyebrow{text-transform:uppercase;letter-spacing:1.5px;font-size:12px;font-weight:800;opacity:.8}.hero .btns{display:flex;gap:10px;flex-wrap:wrap}.hero .white{background:white;color:#3157d5}.hero .outline{background:#ffffff15;color:white;border:1px solid #ffffff55}.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}.stat,.panel,.card{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.stat{padding:20px}.stat strong{font-size:28px;display:block;margin:8px 0}.stat span{font-size:13px;color:var(--muted)}.panel{padding:22px;margin:18px 0}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.panelhead h2{font-size:18px;margin:0}.panelhead p{margin:4px 0 0;font-size:13px;color:var(--muted)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:13px;font-weight:700}.field input,.field select,.field textarea{width:100%;padding:12px 13px;border:1px solid #dce3ee;border-radius:11px;background:white;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#6984ed;box-shadow:0 0 0 3px #3157d515}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.wide{grid-column:1/-1}.list{display:grid;gap:10px}.rowitem{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--line);border-radius:14px}.rowitem strong{display:block}.rowitem small{color:var(--muted)}.chip{display:inline-flex;background:#edf2ff;color:#3157d5;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:800}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:13px;border-bottom:1px solid var(--line);font-size:14px}th{font-size:12px;color:var(--muted)}.schoolbox{max-height:290px;overflow:auto;border:1px solid var(--line);border-radius:13px;padding:8px}.school{padding:9px;border-bottom:1px solid #f0f3f7;font-size:13px}.school:last-child{border:0}.school b{color:var(--blue)}.notice{background:#f0f6ff;border:1px solid #dce8ff;color:#395c9c;padding:13px;border-radius:13px;font-size:13px}.loginwrap{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;background:white}.loginleft{background:linear-gradient(145deg,#152942,#3157d5);color:white;padding:8vw;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}.loginleft:before,.loginleft:after{content:"";position:absolute;border-radius:50%;border:1px solid #ffffff25;width:500px;height:500px;right:-150px;bottom:-200px}.loginleft:after{width:340px;height:340px;right:-80px;bottom:-100px}.loginleft h1{font-size:clamp(35px,5vw,60px);line-height:1.06;margin:25px 0}.loginleft p{max-width:440px;color:#d7e2ff;line-height:1.6}.loginright{display:grid;place-items:center;padding:30px}.loginbox{width:min(440px,100%)}.loginbox h2{font-size:29px;margin:12px 0}.loginbox .muted{line-height:1.5}.loginbox .primary{width:100%;margin-top:10px}.loginbox .field{margin:18px 0}.footerline{border-top:1px solid var(--line);margin-top:25px;padding-top:20px;font-size:12px;color:var(--muted)}.section{display:none}.section.active{display:block}.modalback{position:fixed;inset:0;background:#14243b66;display:grid;place-items:center;padding:20px;z-index:9}.modal{background:white;padding:25px;border-radius:20px;width:min(520px,100%);box-shadow:0 30px 100px #14243b44}.toast{position:fixed;bottom:22px;right:22px;background:#14243b;color:white;padding:14px 18px;border-radius:14px;z-index:10;box-shadow:var(--shadow)}.upload{border:1px dashed #bbc8dc;padding:16px;border-radius:13px;background:#f9fbff;font-size:13px}.badgeOnline{color:#16856f;font-size:12px;font-weight:800}.mobilehead{display:none}
+@media(max-width:900px){.sidebar{width:220px}.statgrid{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.layout{display:block}.sidebar{width:auto;padding:12px;flex-direction:row;align-items:center;justify-content:space-between}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;font-size:12px;padding:9px}.sidebar-foot{display:none}.topbar{padding:0 16px}.content{padding:17px}.hero{padding:22px}.statgrid{gap:10px}.stat{padding:15px}.grid2,.grid3,.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.loginwrap{grid-template-columns:1fr}.loginleft{padding:35px;min-height:280px}.loginleft h1{font-size:38px;margin:12px 0}.loginright{padding:28px 20px}.topbar{height:64px}}
+
+.logo{overflow:hidden;flex:none}.logo img{width:100%;height:100%;object-fit:cover}
+.section.active{animation:fade .35s ease}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.stat{position:relative;transition:.2s}.stat:hover{transform:translateY(-3px)}
+.stat i{position:absolute;right:16px;top:16px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-style:normal;background:#edf2ff;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:#fff;border:1.5px solid #dce3ee;color:var(--ink);padding:9px 14px;border-radius:99px;font-weight:700;font-size:13px;transition:.15s}
+.pill:hover{border-color:#6984ed}.pill.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.bar{display:grid;grid-template-columns:120px 1fr 32px;align-items:center;gap:10px;margin:11px 0;font-size:13px}
+.bar div{height:10px;background:#edf2ff;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .6s}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.bar b{text-align:right}
+tbody tr:hover{background:#f7f9fd}
+.bootwrap{min-height:100vh;display:grid;place-items:center}
+.spin{width:42px;height:42px;border:4px solid #dbe4fb;border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.busy button{opacity:.6;pointer-events:none}
+.empty{text-align:center;padding:26px;color:var(--muted);font-size:14px}.empty b{display:block;font-size:34px;margin-bottom:6px}
+.done{text-align:center;padding:24px 0}.done h2{font-size:28px;margin:6px 0}
+.tick{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:linear-gradient(140deg,#3a64ed,#22c7bb);color:#fff;font-size:42px;display:grid;place-items:center;animation:pop .5s}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.featchips{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}.featchips span{background:#ffffff1c;border:1px solid #ffffff30;border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700}
+.loginleft>*{position:relative;z-index:1}
+.linkbtn{background:none;color:var(--blue);padding:8px 0;width:100%;margin-top:6px}
+.studentbox{width:min(520px,100%)}.studentbox .field{margin:16px 0}
+.region-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.logoprev{width:64px;height:64px;border-radius:18px;font-size:22px}
+.nav button{transition:.15s}.sidebar .logo{box-shadow:0 8px 20px #0003}
+.notice.ok{background:#ecfbf6;border-color:#c6efe2;color:#16745f}.notice.bad{background:#fff1f0;border-color:#ffd5d1;color:#b4362b}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6984ed55;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== v2 redesign ===== */
+:root{--blue:#3a5bff;--violet:#7a4dff;--cyan:#22d3c5;--ink:#0f1b33;--bg:#f3f5fc;--shadow:0 20px 50px -22px #1b2e6a38}
+h1,h2,h3,.brand,.stat strong,.eyebrow{font-family:Sora,Inter,sans-serif}
+h1,h2{letter-spacing:-.025em}
+body{background:radial-gradient(900px 500px at 85% -5%,#e2e9ff,transparent 60%),radial-gradient(700px 400px at -5% 35%,#e0f7f5,transparent 60%),var(--bg);background-attachment:fixed}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+button{transition:transform .15s,box-shadow .25s,background .2s,color .2s}button:active{transform:scale(.97)}
+.primary{background:linear-gradient(135deg,#3a5bff,#7a4dff);box-shadow:0 10px 24px -8px #3a5bffaa}.primary:hover{transform:translateY(-2px);box-shadow:0 16px 30px -10px #3a5bffcc}
+.ghost:hover{background:#dce6ff}.dark:hover{background:#1f3558}
+.sidebar{background:linear-gradient(180deg,#0b1531,#142650);position:sticky;top:0;height:100vh}
+.nav button{position:relative;overflow:hidden}.nav button:hover{transform:translateX(3px)}
+.nav button.active{background:linear-gradient(90deg,#3a5bff55,#3a5bff10);color:#fff}
+.nav button.active:before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.logo{background:linear-gradient(140deg,#4a6bff,#22d3c5)}
+.topbar{position:sticky;top:0;z-index:5;background:#ffffffcc;backdrop-filter:blur(14px)}
+.avatar{background:linear-gradient(140deg,#e5edff,#dff8f5)}
+.badgeOnline{background:#e8faf4;padding:6px 10px;border-radius:99px}
+/* hero */
+.hero{background:linear-gradient(120deg,#0b1636,#2f4fe0 60%,#1fc9bd);background-size:180% 180%;animation:gm 14s ease infinite;padding:44px;border-radius:28px;box-shadow:0 30px 60px -30px #2f4fe0aa;min-height:250px;isolation:isolate}
+@keyframes gm{50%{background-position:100% 50%}}
+.hero:after{display:none}.hero>div{position:relative;z-index:2}
+.hero h1{font-size:clamp(28px,3.6vw,46px);line-height:1.08}
+.hero>.aurora,.hero>.fx{position:absolute;inset:0;z-index:0}
+.hero .white{box-shadow:0 10px 24px -10px #0006}.hero .white:hover{transform:translateY(-2px)}
+.orbit{width:170px;height:170px;position:relative;flex:none;display:grid;place-items:center}
+.orbit .core{width:72px;height:72px;border-radius:24px;background:#ffffff22;border:1px solid #ffffff55;backdrop-filter:blur(10px);display:grid;place-items:center;font-size:30px;box-shadow:0 0 44px #8fb0ff77;animation:float 5s ease-in-out infinite}
+.orbit .ring{position:absolute;border:1px dashed #ffffff55;border-radius:50%;animation:spin 18s linear infinite}
+.orbit .r1{inset:0}.orbit .r2{inset:26px;animation-duration:12s;animation-direction:reverse}
+.orbit .ring:after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:-6px;left:50%;margin-left:-6px;box-shadow:0 0 14px #fff}
+.orbit .r2:after{background:#34e0d0;box-shadow:0 0 14px #34e0d0}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* aurora + canvas (injected) */
+.aurora{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;border-radius:50%;filter:blur(64px);opacity:.55;mix-blend-mode:screen;animation:drift 16s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:420px;height:420px;background:#3a5bff;top:-120px;left:-100px}
+.aurora i:nth-child(2){width:360px;height:360px;background:#22d3c5;bottom:-140px;right:-60px;animation-delay:-5s}
+.aurora i:nth-child(3){width:300px;height:300px;background:#a855f7;top:35%;left:45%;animation-delay:-9s;opacity:.4}
+@keyframes drift{to{transform:translate(70px,45px) scale(1.2)}}
+.aurora:after{content:"";position:absolute;inset:0;background:radial-gradient(380px circle at var(--mx,70%) var(--my,30%),#9ab8ff33,transparent 65%)}
+.fx{pointer-events:none}
+/* stats / panels */
+.stat{border-radius:20px;overflow:hidden;animation:rise .6s both}
+.stat:nth-child(2){animation-delay:.07s}.stat:nth-child(3){animation-delay:.14s}.stat:nth-child(4){animation-delay:.21s}
+.stat:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan));opacity:0;transition:.25s}.stat:hover:before{opacity:1}
+.stat i{background:linear-gradient(140deg,#e7edff,#dff9f6)}
+.panel{border-radius:22px;transition:box-shadow .25s}.panel:hover{box-shadow:0 26px 60px -26px #1b2e6a4d}
+.rowitem{transition:.2s}.rowitem:hover{border-color:#c8d5fb;background:#fafbff;transform:translateX(3px)}
+th{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.chip{background:linear-gradient(135deg,#edf2ff,#e2faf7)}
+.pill.on{background:linear-gradient(135deg,#3a5bff,#7a4dff);border-color:transparent;box-shadow:0 8px 18px -8px #3a5bffaa}
+.toast{animation:rise .35s both}
+.field input,.field select,.field textarea{padding:14px 15px;border-radius:13px;background:#f8faff;border:1.5px solid #e1e7f3;transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{background:#fff;border-color:#4a6bff;box-shadow:0 0 0 4px #3a5bff1c}
+/* login */
+.loginleft{background:#060c1e;padding:7vw 6vw;isolation:isolate}
+.loginleft:before,.loginleft:after{content:none}
+.loginleft>.aurora,.loginleft>.fx{position:absolute;inset:0;z-index:0}
+.loginleft h1{font-size:clamp(36px,4.6vw,64px)}
+.rot{background:linear-gradient(90deg,#7fa2ff,#34e0d0);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;transition:opacity .35s,transform .35s}
+.rot.out{opacity:0;transform:translateY(12px)}
+.stage{position:relative;height:178px;margin-top:34px;max-width:480px}
+.glass{position:absolute;padding:14px 20px;border-radius:18px;background:#ffffff14;border:1px solid #ffffff30;backdrop-filter:blur(14px);box-shadow:0 20px 40px -20px #000a;display:flex;align-items:center;gap:12px;color:#fff;font-size:14px;font-weight:700;animation:float 6s ease-in-out infinite;transition:translate .25s ease-out}
+.glass b{font-family:Sora,sans-serif;font-size:30px;line-height:1}
+.glass small{display:block;color:#c9d6ff;font-size:12px;font-weight:500}
+.g1{left:0;top:0}.g2{left:180px;top:40px;animation-delay:-2s}.g3{left:24px;top:106px;animation-delay:-4s}
+@keyframes float{50%{transform:translateY(-10px)}}
+.live{width:10px;height:10px;border-radius:50%;background:#34e0a0;animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 #34e0a0aa}80%,100%{box-shadow:0 0 0 12px #34e0a000}}
+.loginright{background:radial-gradient(600px 420px at 100% 0,#e8eeff,transparent 70%),radial-gradient(500px 360px at 0 100%,#e0f8f5,transparent 70%),#fff}
+.loginbox h2{font-size:32px}
+.loginbox>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.loginbox>*:nth-child(2){animation-delay:.05s}.loginbox>*:nth-child(3){animation-delay:.1s}.loginbox>*:nth-child(4){animation-delay:.15s}.loginbox>*:nth-child(5){animation-delay:.2s}.loginbox>*:nth-child(6){animation-delay:.25s}.loginbox>*:nth-child(7){animation-delay:.3s}.loginbox>*:nth-child(8){animation-delay:.35s}.loginbox>*:nth-child(9){animation-delay:.4s}
+.studentbox,.studentbox>*{animation:rise .6s both}
+.pw{position:relative}.pw input{padding-right:70px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:7px 11px;background:transparent;color:var(--blue);font-size:12px}.pw button:active{transform:translateY(-50%)}
+@media(max-width:900px){.orbit{display:none}}
+@media(max-width:650px){.stage{display:none}.sidebar{position:relative;height:auto}.hero{padding:26px}.loginleft{padding:35px}}
+</style>
+</head>
+<body>
+
+<div id="boot" class="bootwrap"><div class="spin"></div></div>
+
+<div id="login" class="loginwrap hide">
+ <div class="loginleft"><div class="brand"><div class="logo">EU</div><span class="bname">EduUnion Portal</span></div><div class="eyebrow" style="margin-top:40px">Association portal</div><h1>One association.<br>One connected <span class="rot" id="rot">campus</span>.</h1><p>A central place to organize students, executive teams, regional groups and the information your association needs.</p>
+<div class="stage"><div class="glass g1" data-d="26"><b>5</b><span>Regions<small>one network</small></span></div><div class="glass g2" data-d="-34"><b>49</b><span>Colleges<small>affiliated</small></span></div><div class="glass g3" data-d="18"><span class="live"></span><span>Live sync<small>Works on any phone</small></span></div></div></div>
+ <div class="loginright"><div class="loginbox"><div class="eyebrow" style="color:#3157d5">Welcome back</div><h2 id="loginTitle">Sign in to your portal</h2><p class="muted">Access the dashboard with your admin or executive account.</p>
+ <div class="field"><label>Email address</label><input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="username"></div>
+ <div class="field"><label>Password</label><div class="pw"><input id="loginPass" type="password" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()"><button type="button" onclick="tpw(this)">Show</button></div></div>
+ <button class="primary" onclick="signIn()">Sign in</button>
+ <button class="ghost" style="width:100%;margin-top:10px" onclick="location.hash='#student'">I’m a student: fill my information</button>
+ <button class="linkbtn" onclick="location.hash='#join'">Have an invitation code? Register as an executive</button>
+ <div class="footerline">Student information is collected only through association-approved forms.</div></div></div>
+</div>
+
+<div id="claim" class="loginwrap hide">
+ <div class="loginleft"><div class="brand"><div class="logo">EU</div><span class="bname">EduUnion Portal</span></div><div class="eyebrow" style="margin-top:40px">Portal setup</div><h1>Make this portal yours.</h1><p>You’re the first one here. Claim ownership, add the association’s name and logo, then invite your executive team and build the student form.</p></div>
+ <div class="loginright"><div class="loginbox"><h2>Claim ownership</h2><p class="muted">The first account created here becomes the IT admin. This can only be done once.</p>
+ <div class="field"><label>Association name</label><input id="assocName" placeholder="e.g. College Students Association"></div>
+ <div class="field"><label>Association logo (optional, under 300 KB)</label><input id="assocLogo" type="file" accept="image/*"></div>
+ <div class="field"><label>Your full name</label><input id="adminName" placeholder="Full name"></div>
+ <div class="field"><label>Email address</label><input id="adminEmail" type="email" placeholder="Email"></div>
+ <div class="field"><label>Create password</label><input id="adminPass" type="password" placeholder="At least 6 characters"></div>
+ <button class="primary" onclick="doClaim()">Create portal &amp; claim ownership</button></div></div>
+</div>
+
+<div id="invite" class="loginwrap hide">
+ <div class="loginleft"><div class="brand"><div class="logo">EU</div><span class="bname">EduUnion Portal</span></div><div class="eyebrow" style="margin-top:40px">Executive onboarding</div><h1>Welcome to the team.</h1><p>Register with the invitation code from your IT admin. Your position and region are already set by the invitation.</p></div>
+ <div class="loginright"><div class="loginbox"><h2>Executive registration</h2><p class="muted">Enter your code first. We’ll show the role it gives you.</p>
+ <div class="field"><label>Invitation code</label><input id="inviteCode" placeholder="e.g. EU-K7Q2X" oninput="checkInvite()" style="text-transform:uppercase"></div><div id="inviteInfo"></div>
+ <div class="field"><label>Full name</label><input id="execName" placeholder="Full name"></div>
+ <div class="field"><label>Email address</label><input id="execEmail" type="email" placeholder="Email"></div>
+ <div class="field"><label>Create password</label><input id="execPass" type="password" placeholder="At least 6 characters"></div>
+ <button class="primary" onclick="doJoin()">Register as executive</button>
+ <button class="ghost" style="width:100%;margin-top:10px" onclick="toLogin()">Back to sign in</button></div></div>
+</div>
+
+<div id="student" class="loginwrap hide">
+ <div class="loginleft"><div class="brand"><div class="logo">EU</div><span class="bname">EduUnion Portal</span></div><div class="eyebrow" style="margin-top:40px">Student information</div><h1 id="sTitle">Student Information Form</h1><p id="sIntro"></p><div class="featchips"><span>Takes about a minute</span><span>Pick your region first</span></div></div>
+ <div class="loginright"><div class="studentbox"><button id="sBack" class="ghost small hide" onclick="backToApp()">← Back to dashboard</button>
+ <div id="sForm"></div>
+ <div id="sDone" class="done hide"><div class="tick">✓</div><h2>You’re all set!</h2><p class="muted">Thank you. Your information has been sent to your region’s executives.</p><button class="ghost" onclick="resetStudent()">Submit for another student</button></div></div></div>
+</div>
+
+<div id="app" class="layout hide">
+ <aside class="sidebar"><div class="brand"><div class="logo">EU</div><span class="bname">EduUnion Portal</span></div>
+ <nav class="nav">
+ <button data-section="overview" onclick="nav('overview')">◈ &nbsp;Overview</button>
+ <button data-section="students" onclick="nav('students')">♧ &nbsp;Students</button>
+ <button class="adminonly" data-section="forms" onclick="nav('forms')">▤ &nbsp;Information form</button>
+ <button class="adminonly" data-section="executives" onclick="nav('executives')">♙ &nbsp;Executives</button>
+ <button data-section="schools" onclick="nav('schools')">⌂ &nbsp;Regions &amp; colleges</button>
+ <button class="adminonly" data-section="settings" onclick="nav('settings')">⚙ &nbsp;Portal settings</button></nav>
+ <div class="sidebar-foot">Association workspace<br>Live data · secure sign-in</div></aside>
+ <main class="main"><header class="topbar"><div><strong id="topName"></strong><div class="muted" style="font-size:12px" id="topRole"></div></div><div class="right"><span class="badgeOnline">● Portal active</span><div class="avatar" id="avatar">IT</div><button class="ghost small" onclick="logout()">Sign out</button></div></header>
+ <div class="content">
+ <section class="section" id="overview"><div class="hero"><div><div class="eyebrow">Association dashboard</div><h1 id="heroTitle">Everything in one place.</h1><p id="heroText"></p><div class="btns"><button class="white" onclick="nav('students')">View student records</button><button class="outline adminonly" onclick="nav('forms')">Manage information form</button></div></div><div class="orbit"><span class="ring r1"></span><span class="ring r2"></span><span class="core">✦</span></div></div>
+ <div class="statgrid" id="stats"></div>
+ <div class="grid2"><div class="panel"><div class="panelhead"><div><h2 id="chartTitle">Students by region</h2><p>Where submissions are coming from</p></div></div><div id="chartA"></div></div>
+ <div class="panel"><div class="panelhead"><div><h2>Shirt sizes</h2><p>Handy when placing orders</p></div></div><div id="chartB"></div></div></div>
+ <div class="grid2"><div class="panel adminonly"><div class="panelhead"><div><h2>Quick actions</h2><p>Manage your association portal</p></div></div><div class="list">
+ <div class="rowitem"><div><strong>Build the student form</strong><small>Choose what students fill in</small></div><button class="ghost small" onclick="nav('forms')">Open</button></div>
+ <div class="rowitem"><div><strong>Invite an executive</strong><small>Create a code tied to a region</small></div><button class="ghost small" onclick="nav('executives')">Invite</button></div>
+ <div class="rowitem"><div><strong>Share the student link</strong><small>Send it to students on WhatsApp</small></div><button class="ghost small" onclick="copyLink()">Copy link</button></div></div></div>
+ <div class="panel"><div class="panelhead"><div><h2>Recent submissions</h2><p>Latest students</p></div><button class="ghost small" onclick="nav('students')">See all</button></div><div id="recentStudents" class="list"></div></div></div></section>
+ <section class="section" id="students"><div class="panel"><div class="panelhead"><div><h2>Student directory</h2><p>View and export submitted information</p></div><button class="primary small" onclick="exportCsv()">Export CSV</button></div>
+ <div class="formgrid"><div class="field"><input id="studentSearch" placeholder="Search name, college, details…" oninput="renderStudents()"></div><div class="field adminonly"><select id="regionFilter" onchange="renderStudents()"></select></div></div>
+ <div class="tablewrap"><table><thead><tr><th>Name</th><th>Region</th><th>College</th><th>Size</th><th>Details</th><th>Submitted</th></tr></thead><tbody id="studentTable"></tbody></table></div></div></section>
+ <section class="section" id="forms"><div class="grid2"><div class="panel"><div class="panelhead"><div><h2>Student information form</h2><p>Decide what students submit</p></div></div>
+ <div class="notice">Always asked: full name, region, college and shirt size (M, L, XL, XXL, XXXL). Add anything else below.</div>
+ <div class="field"><label>Form title</label><input id="formTitle"></div>
+ <div class="field"><label>Instructions for students</label><textarea id="formInstructions" rows="3" placeholder="Tell students what they need to complete…"></textarea></div>
+ <div class="field"><label>Extra questions (one per line)</label><textarea id="extraFields" rows="5" placeholder="Phone number&#10;Index number&#10;Level: 100, 200, 300, 400"></textarea><small class="muted">Tip: write <b>Question: choice, choice</b> to give students tappable choices.</small></div>
+ <button class="primary" onclick="saveForm()">Save form</button></div>
+ <div class="panel"><div class="panelhead"><div><h2>Preview &amp; share</h2><p>This is the link students use. No login needed.</p></div></div>
+ <div class="field"><label>Student link</label><input id="studentLink" readonly></div><button class="ghost" style="width:100%" onclick="copyLink()">Copy student link</button>
+ <div class="notice" style="margin-top:16px">Anything submitted in the preview is saved as a real record.</div>
+ <button class="dark" style="width:100%;margin-top:16px" onclick="openStudent(true)">Open student form preview</button></div></div></section>
+ <section class="section" id="executives"><div class="grid2"><div class="panel"><div class="panelhead"><div><h2>Invite an executive</h2><p>Each code is tied to one position and region</p></div></div>
+ <div class="field"><label>Executive position</label><input id="newExecRole" placeholder="e.g. Regional Coordinator"></div><div class="field"><label>Jurisdiction</label><select id="newExecJurisdiction"></select></div>
+ <button class="primary" onclick="createInvite()">Generate invite</button><div id="inviteOutput" style="margin-top:16px"></div></div>
+ <div class="panel"><div class="panelhead"><div><h2>Executive team</h2><p>Registered and invited officers</p></div></div><div class="list" id="execList"></div></div></div></section>
+ <section class="section" id="schools"><div class="panel"><div class="panelhead"><div><h2>Regions &amp; affiliated colleges</h2><p id="schoolSub"></p></div></div><div class="grid3" id="regionCards"></div></div></section>
+ <section class="section" id="settings"><div class="grid2"><div class="panel"><h2>Portal identity</h2><div class="field"><label>Association name</label><input id="settingsName"></div>
+ <div class="field"><label>Logo (under 300 KB)</label><div class="row" style="display:flex;gap:14px;align-items:center"><div class="logo logoprev" id="logoPrev">EU</div><input type="file" id="settingsLogo" accept="image/*"></div></div><button class="primary" onclick="saveSettings()">Save identity</button></div>
+ <div class="panel"><h2>Workspace details</h2><p class="muted">You’re the IT admin of this workspace. Executives only see students from their own region.</p><div class="notice">Student link:<br><b id="settingsLink"></b></div></div></div></section>
+ </div></main></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-firestore-compat.min.js"></script>
+<script>
+const FIREBASE_CONFIG={apiKey:"AIzaSyCv2AqIGNMYjI8YNNJUQeRx28JxJfsZges",authDomain:"collection-ac26a.firebaseapp.com",projectId:"collection-ac26a",storageBucket:"collection-ac26a.firebasestorage.app",messagingSenderId:"969234645847",appId:"1:969234645847:web:5f392bda20fe833f867412"};
+const DEMO=FIREBASE_CONFIG.apiKey.startsWith("PASTE");
+const regions={"ASHBA":["Mampong Technical College of Education","Agogo Presbyterian College of Education, Agogo","Akrokerri College of Education, Akrokerri","Al-Faruq College of Education, Wenchi","Atebubu College of Education, Atebubu","Berekum College of Education, Berekum","Christ the Teacher College of Education, Kumasi","Offinso College of Education, Offinso","St. Ambrose College of Education, Dormaa Akwamu","St. Joseph’s College of Education, Bechem","St. Louis College of Education, Kumasi","St. Monica's College of Education, Mampong","Wesley College of Education, Kumasi","Agona SDA College of Education","Ghana Muslim Mission College Of Education"],"EGA":["Abetifi Presbyterian College of Education, Kwahu Abetifi","Accra College of Education, Greater Accra","Ada College of Education, Ada","Kibi Presbyterian College of Education, Kibi","Methodist College of Education (Ghana), Akim Oda","Mount Mary College of Education, Somanya","Presbyterian Women's College of Education, Aburi","Presbyterian College of Education, Akropong–Akuapem","Seventh Day Adventist (SDA) College of Education, Asokore"],"VOLTA":["Akatsi College of Education, Akatsi","Evangelical Presbyterian College of Education, Amedzofe","Jasikan College of Education, Jasikan","Peki College of Education, Peki","St. Francis College of Education, Hohoe","St. Teresa's College of Education, Hohoe","Dambai College of Education"],"ATRICONS":["Bagabaga College of Education, Tamale","Dambai College of Education, Dambai","Evangelical Presbyterian College of Education, Bimbilla","Gambaga College of Education, Gambaga","Gbewaa College of Education, Pusiga","Nusrat Jahan Ahmadiyya College of Education, Wa","St. John Bosco’s College of Education, Navrongo","Tamale College of Education, Tamale","Tumu College of Education, Tumu","St. Vincent College of Education, Yendi","McCoy College of Education"],"WEC":["Bia Lamplighter College of Education, Sefwi Debiso","Enchi College of Education, Enchi","Foso College of Education, Assin Foso","Holy Child College of Education, Sekondi-Takoradi","Komenda College of Education, Kommenda, Ghana","Our Lady of Apostles (OLA) College of Education, Cape Coast","Wiawso College of Education, Sefwi-Wiawso"]};
+const sizes=["Medium (M)","Large (L)","Extra Large (XL)","XXL","XXXL"];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let site={name:"",logo:""},form={title:"Student Information Form",instructions:"",extras:""},claimed=true,U=null,R=[],INV=[],EX=[],busy=false,curSec="overview",st={region:"",school:"",size:"",name:"",ex:{}};
+const nameOf=()=>site.name||"EduUnion Portal";
+const initials=s=>(s||"EU").split(/\s+/).filter(Boolean).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+const link=()=>location.origin==="null"||location.protocol==="file:"?location.href.split("#")[0]+"#student":location.origin+location.pathname+"#student";
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+function friendly(e){const c=(e&&e.code)||"";return({"auth/email-already-in-use":"That email already has an account. Try signing in.","auth/weak-password":"Use a password of at least 6 characters.","auth/invalid-email":"That email address doesn’t look right.","auth/invalid-credential":"Email or password is not right.","auth/network-request-failed":"No internet connection. Try again.","permission-denied":"Not allowed. Make sure the Firestore rules were published."})[c]||(e&&e.message)||"Something went wrong."}
+async function run(fn){if(busy)return;busy=true;document.body.classList.add("busy");try{await fn()}catch(e){toast(friendly(e))}busy=false;document.body.classList.remove("busy")}
+const readImg=f=>new Promise((ok,no)=>{if(!f)return ok("");if(f.size>300000)return no(Error("That logo is too big. Use one under 300 KB."));const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});
+
+// ---------- data layer: Firebase, or a local preview when no config ----------
+const FLD="Student Information Form";
+let M=null,cur=null;try{M=JSON.parse(localStorage.getItem("demoEdu"))}catch(e){}
+M=M||{site:{name:"",logo:""},form:{title:FLD,instructions:"",extras:""},owner:null,invites:[],profiles:[],responses:[],users:[]};
+const sv=()=>{try{localStorage.setItem("demoEdu",JSON.stringify(M))}catch(e){}};
+const demo={
+ async pub(){return{site:M.site,form:M.form,claimed:!!M.owner}},async uid(){return cur},
+ async signUp(e,p){if(M.users.find(u=>u.e===e)){const x=Error();x.code="auth/email-already-in-use";throw x}const id="u"+Date.now();M.users.push({id,e,p:btoa(p)});cur=id;sv();return id},
+ async signIn(e,p){const u=M.users.find(u=>u.e===e&&u.p===btoa(p));if(!u){const x=Error();x.code="auth/invalid-credential";throw x}cur=u.id},
+ async signOut(){cur=null},async profile(id){return M.profiles.find(x=>x.id===id)||null},
+ async claim(id,name,email){if(M.owner)throw Error("Site already claimed");M.owner=id;M.profiles.push({id,name,email,role:"admin"});sv()},
+ async invite(c){return M.invites.find(i=>i.code===c)||null},
+ async redeem(id,c,name,email){const i=M.invites.find(i=>i.code===c&&!i.used);i.used=true;M.profiles.push({id,name,email,role:"exec",position:i.position,region:i.region});sv()},
+ async priv(U){const a=U.role==="admin";return{R:M.responses.filter(r=>a||r.region===U.region).sort((x,y)=>y.created_at.localeCompare(x.created_at)),INV:a?M.invites.filter(i=>!i.used):[],EX:a?M.profiles.filter(p=>p.role==="exec"):[]}},
+ async submit(r){M.responses.push(r);sv()},async saveSite(p){Object.assign(M.site,p);sv()},async saveForm(f){M.form=f;sv()},
+ async addInvite(i){M.invites.push({...i,used:false});sv()},async delInvite(c){M.invites=M.invites.filter(i=>i.code!==c);sv()}};
+let fa,fs;if(!DEMO){firebase.initializeApp(FIREBASE_CONFIG);fa=firebase.auth();fs=firebase.firestore()}
+const rows=q=>q.docs.map(d=>({id:d.id,...d.data()}));
+const fb={
+ async pub(){const[s,f,o]=await Promise.all([fs.doc("meta/site").get(),fs.doc("meta/form").get(),fs.doc("meta/owner").get()]);return{site:s.exists?s.data():{name:"",logo:""},form:f.exists?f.data():form,claimed:o.exists}},
+ uid(){return new Promise(r=>{const u=fa.onAuthStateChanged(x=>{u();r(x?x.uid:null)})})},
+ async signUp(e,p){return(await fa.createUserWithEmailAndPassword(e,p)).user.uid},async signIn(e,p){await fa.signInWithEmailAndPassword(e,p)},async signOut(){await fa.signOut()},
+ async profile(id){const d=await fs.doc("profiles/"+id).get();return d.exists?d.data():null},
+ async claim(id,name,email){const b=fs.batch();b.set(fs.doc("meta/owner"),{uid:id});b.set(fs.doc("profiles/"+id),{name,email,role:"admin"});await b.commit()},
+ async invite(c){const d=await fs.doc("invites/"+c).get();return d.exists?d.data():null},
+ async redeem(id,c,name,email){const i=(await fs.doc("invites/"+c).get()).data();const b=fs.batch();b.set(fs.doc("profiles/"+id),{name,email,role:"exec",position:i.position,region:i.region,code:c});b.update(fs.doc("invites/"+c),{used:true});await b.commit()},
+ async priv(U){const rc=fs.collection("responses"),a=U.role==="admin";const Rr=rows(await(a?rc:rc.where("region","==",U.region)).get()).sort((x,y)=>y.created_at.localeCompare(x.created_at));
+  if(!a)return{R:Rr,INV:[],EX:[]};
+  return{R:Rr,INV:(await fs.collection("invites").where("used","==",false).get()).docs.map(d=>({code:d.id,...d.data()})),EX:rows(await fs.collection("profiles").where("role","==","exec").get())}},
+ async submit(r){await fs.collection("responses").add(r)},async saveSite(p){await fs.doc("meta/site").set(p,{merge:true})},async saveForm(f){await fs.doc("meta/form").set(f)},
+ async addInvite(i){await fs.doc("invites/"+i.code).set({position:i.position,region:i.region,used:false})},async delInvite(c){await fs.doc("invites/"+c).delete()}};
+const API=DEMO?demo:fb;
+
+// ---------- views ----------
+const VIEWS=["boot","login","claim","invite","student","app"];
+function brand(){document.querySelectorAll(".logo").forEach(l=>l.innerHTML=site.logo?`<img src="${esc(site.logo)}" alt="">`:esc(initials(nameOf())));
+ document.querySelectorAll(".bname").forEach(e=>e.textContent=nameOf());$("loginTitle").textContent=site.name?"Sign in to "+site.name:"Sign in to your portal";$("topName").textContent=nameOf();document.title=nameOf()}
+function show(v){VIEWS.forEach(x=>$(x).classList.toggle("hide",x!==v));brand();scrollTo(0,0)}
+function route(){const h=location.hash;if(h==="#student")return openStudent(!!U);if(U)return enterApp();if(!claimed)return show("claim");if(h==="#join")return show("invite");show("login")}
+addEventListener("hashchange",route);
+function toLogin(){history.pushState(null,"",location.pathname);route()}
+async function loadPublic(){const p=await API.pub();site=p.site;form={...form,...p.form};claimed=p.claimed}
+async function loadPrivate(){const x=await API.priv(U);R=x.R;INV=x.INV;EX=x.EX}
+async function enter(){U=null;const id=await API.uid();if(id){const p=await API.profile(id);if(p){U={id,role:p.role,name:p.name,position:p.position,region:p.region};await loadPrivate()}}}
+async function boot(){try{await loadPublic();await enter()}catch(e){$("boot").innerHTML=`<div class="panel" style="max-width:420px"><h2>Can’t reach the database</h2><p class="muted">${esc(friendly(e))}</p><button class="primary" onclick="location.reload()">Try again</button></div>`;return}route()}
+
+// ---------- auth ----------
+function doClaim(){run(async()=>{const n=$("assocName").value.trim(),a=$("adminName").value.trim(),e=$("adminEmail").value.trim(),p=$("adminPass").value;
+ if(!n||!a||!e||p.length<6)return toast("Complete all fields and use a password of 6+ characters.");
+ const logo=await readImg($("assocLogo").files[0]);const id=await API.signUp(e,p);await API.claim(id,a,e);await API.saveSite({name:n,logo});site={name:n,logo};claimed=true;
+ await API.saveForm(form);await enter();history.replaceState(null,"",location.pathname);route();toast("Portal created. You’re the IT admin.")})}
+function signIn(){run(async()=>{const e=$("loginEmail").value.trim(),p=$("loginPass").value;if(!e||!p)return toast("Enter your email and password.");
+ try{await API.signIn(e,p)}catch(x){return toast("Email or password is not right.")}
+ await enter();if(!U){await API.signOut();return toast("This account has no role yet. Ask the IT admin for an invitation.")}curSec="overview";route()})}
+async function logout(){await API.signOut();U=null;R=[];INV=[];EX=[];toLogin()}
+let ct;function checkInvite(){clearTimeout(ct);const c=$("inviteCode").value.trim().toUpperCase(),o=$("inviteInfo");if(c.length<4){o.innerHTML="";return}
+ ct=setTimeout(async()=>{try{const i=await API.invite(c);o.innerHTML=i&&!i.used?`<div class="notice ok">✓ You’re invited as <b>${esc(i.position)}</b> for <b>${esc(i.region)}</b>.</div>`:`<div class="notice bad">That code isn’t valid or was already used.</div>`}catch(e){o.innerHTML=""}},350)}
+function doJoin(){run(async()=>{const c=$("inviteCode").value.trim().toUpperCase(),n=$("execName").value.trim(),e=$("execEmail").value.trim(),p=$("execPass").value;
+ if(!c||!n||!e||p.length<6)return toast("Fill every field. The password needs 6+ characters.");
+ const i=await API.invite(c);if(!i||i.used)return toast("That invitation code isn’t valid or was already used.");
+ const id=await API.signUp(e,p);await API.redeem(id,c,n,e);await enter();history.replaceState(null,"",location.pathname);curSec="overview";route();toast("Welcome aboard, "+n.split(" ")[0]+"!")})}
+
+// ---------- dashboard ----------
+function enterApp(){show("app");$("avatar").textContent=initials(U.name);$("topRole").textContent=U.role==="admin"?"IT Admin":`${U.position||"Executive"} · ${U.region}`;
+ document.querySelectorAll(".adminonly").forEach(e=>e.classList.toggle("hide",U.role!=="admin"));nav(curSec)}
+function nav(id){if(U.role!=="admin"&&["forms","executives","settings"].includes(id))id="overview";curSec=id;
+ document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.section===id));renderAll()}
+function bars(a){const m=Math.max(1,...a.map(x=>x[1]));return a.length?a.map(([l,n])=>`<div class="bar"><span title="${esc(l)}">${esc(l)}</span><div><i style="width:${n/m*100}%"></i></div><b>${n}</b></div>`).join(""):`<div class="empty"><b>📊</b>Nothing to chart yet.</div>`}
+const count=(arr,f)=>{const m={};arr.forEach(x=>m[f(x)]=(m[f(x)]||0)+1);return m};
+function renderOverview(){const a=U.role==="admin",first=U.name.split(" ")[0];
+ $("heroTitle").textContent=`Welcome, ${first}.`;$("heroText").textContent=a?"Collect student information, manage executive jurisdictions, and keep every region in sync.":`You’re the ${U.position||"executive"} for ${U.region}. Here is everything your region has submitted.`;
+ const today=R.filter(r=>new Date(r.created_at).toDateString()===new Date().toDateString()).length,cols=new Set(R.map(r=>r.school)).size;
+ const S=a?[["Total students",R.length,"▲","Records in this portal"],["Executives",EX.length,"♙","Registered team members"],["Regions reporting",new Set(R.map(r=>r.region)).size+" / 5","◈","Have at least one student"],["Colleges reporting",cols,"⌂","Out of "+Object.values(regions).flat().length]]
+  :[["Students",R.length,"▲","In "+U.region],["Colleges reporting",cols,"⌂","Out of "+regions[U.region].length],["Today",today,"✦","New submissions"],["Region",U.region,"◈",U.position||"Executive"]];
+ $("stats").innerHTML=S.map(s=>`<div class="stat"><i>${s[2]}</i><span>${s[0]}</span><strong>${esc(s[1])}</strong><span>${s[3]}</span></div>`).join("");
+ $("chartTitle").textContent=a?"Students by region":"Students by college";
+ const ca=count(R,r=>a?r.region:r.school);$("chartA").innerHTML=bars(Object.entries(ca).sort((x,y)=>y[1]-x[1]).slice(0,8));
+ const cs=count(R,r=>r.size);$("chartB").innerHTML=bars(sizes.map(s=>[s,cs[s]||0]));
+ $("recentStudents").innerHTML=R.slice(0,4).map(s=>`<div class="rowitem"><div><strong>${esc(s.name)}</strong><small>${esc(s.school)}</small></div><span class="chip">${esc(s.region)}</span></div>`).join("")||`<div class="empty"><b>📭</b>No submissions yet.<br>Share the student link to get started.</div>`}
+function filtered(){const q=($("studentSearch").value||"").toLowerCase(),rg=$("regionFilter").value;
+ return R.filter(s=>(!rg||s.region===rg)&&(s.name+s.region+s.school+s.size+Object.values(s.extras||{}).join(" ")).toLowerCase().includes(q))}
+function renderStudents(){const f=$("regionFilter");if(!f.options.length)f.innerHTML='<option value="">All regions</option>'+Object.keys(regions).map(r=>`<option>${r}</option>`).join("");
+ $("studentTable").innerHTML=filtered().map(s=>`<tr><td><b>${esc(s.name)}</b></td><td><span class="chip">${esc(s.region)}</span></td><td>${esc(s.school)}</td><td>${esc(s.size)}</td><td>${esc(Object.entries(s.extras||{}).map(([k,v])=>k+": "+v).join(" · "))}</td><td>${new Date(s.created_at).toLocaleDateString()}</td></tr>`).join("")||`<tr><td colspan="6" class="empty">No matching records yet.</td></tr>`}
+function exportCsv(){const l=filtered(),keys=[...new Set(l.flatMap(s=>Object.keys(s.extras||{})))],q=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+ const t=[["Name","Region","College","Shirt size",...keys,"Submitted"],...l.map(s=>[s.name,s.region,s.school,s.size,...keys.map(k=>(s.extras||{})[k]||""),s.created_at])].map(r=>r.map(q).join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="student-records.csv";a.click();toast("CSV downloaded.")}
+function renderForm(){if(document.activeElement&&["formTitle","formInstructions","extraFields"].includes(document.activeElement.id))return;
+ $("formTitle").value=form.title;$("formInstructions").value=form.instructions||"";$("extraFields").value=form.extras||"";$("studentLink").value=link()}
+function saveForm(){run(async()=>{form={title:$("formTitle").value.trim()||FLD,instructions:$("formInstructions").value.trim(),extras:$("extraFields").value};await API.saveForm(form);toast("Form saved. Students will see it right away.")})}
+function copy(t,m){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(m),()=>prompt("Copy this:",t))}
+const copyLink=()=>copy(link(),"Student link copied.");
+function renderExec(){const s=$("newExecJurisdiction");if(!s.options.length)s.innerHTML=Object.keys(regions).map(r=>`<option>${r}</option>`).join("");
+ $("execList").innerHTML=[...EX.map(e=>`<div class="rowitem"><div><strong>${esc(e.name)}</strong><small>${esc(e.position)} · ${esc(e.region)} · ${esc(e.email||"")}</small></div><span class="chip">Registered</span></div>`),
+ ...INV.map(i=>`<div class="rowitem"><div><strong>${esc(i.position)}</strong><small>${esc(i.region)} · Code: <b>${esc(i.code)}</b></small></div><div style="display:flex;gap:6px"><button class="ghost small" onclick="copyInvite('${esc(i.code)}')">Copy</button><button class="ghost small" onclick="revoke('${esc(i.code)}')">Revoke</button></div></div>`)].join("")||`<div class="empty"><b>👥</b>No executives yet.<br>Create an invite to get started.</div>`}
+function inviteMsg(i){return`Hello! You’ve been invited as ${i.position} (${i.region}) of ${nameOf()}. Register here: ${link().replace("#student","#join")} using code ${i.code}`}
+const copyInvite=c=>copy(inviteMsg(INV.find(i=>i.code===c)),"Invitation message copied.");
+function createInvite(){run(async()=>{const position=$("newExecRole").value.trim(),region=$("newExecJurisdiction").value;if(!position)return toast("Enter the executive’s position.");
+ const code="EU-"+Math.random().toString(36).slice(2,7).toUpperCase();await API.addInvite({code,position,region});await loadPrivate();$("newExecRole").value="";
+ $("inviteOutput").innerHTML=`<div class="notice ok"><b>Invitation created</b><br>${esc(position)} · ${esc(region)}<br>Code: <b>${code}</b></div><button class="ghost small" style="margin-top:10px" onclick="copyInvite('${code}')">Copy invitation message</button>`;renderAll()})}
+function revoke(c){run(async()=>{await API.delInvite(c);await loadPrivate();renderAll();toast("Invitation revoked.")})}
+const COL=["#3157d5","#2cc5bc","#f0a22e","#e0534a","#8a5cf0"];
+function renderSchools(){const a=U.role==="admin",list=Object.entries(regions).filter(([r])=>a||r===U.region);$("schoolSub").textContent=a?"All colleges grouped by jurisdiction":"Colleges in your region";
+ $("regionCards").innerHTML=list.map(([r,s])=>`<div class="panel" style="margin:0"><div class="panelhead"><div><h2><span class="region-dot" style="background:${COL[Object.keys(regions).indexOf(r)]}"></span>${r}</h2><p>${s.length} colleges · ${R.filter(x=>x.region===r).length} students</p></div></div><div class="schoolbox">${s.map((x,i)=>`<div class="school"><b>${i+1}.</b> ${esc(x)}</div>`).join("")}</div></div>`).join("")}
+function renderSettings(){if(document.activeElement&&document.activeElement.id==="settingsName")return;$("settingsName").value=site.name;$("settingsLink").textContent=link();$("logoPrev").innerHTML=site.logo?`<img src="${esc(site.logo)}" alt="">`:esc(initials(nameOf()))}
+function saveSettings(){run(async()=>{const n=$("settingsName").value.trim(),f=$("settingsLogo").files[0],p={};if(n)p.name=n;if(f)p.logo=await readImg(f);await API.saveSite(p);Object.assign(site,p);brand();renderAll();toast("Portal identity saved.")})}
+function renderAll(){if(!U)return;renderOverview();renderStudents();renderForm();renderExec();renderSchools();renderSettings()}
+
+// ---------- student form ----------
+function parseExtras(t){return(t||"").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf(":");if(i>0){const o=x.slice(i+1).split(",").map(s=>s.trim()).filter(Boolean);if(o.length>1)return{label:x.slice(0,i).trim(),opts:o}}return{label:x,opts:null}})}
+function openStudent(fromApp){st={region:"",school:"",size:"",name:"",ex:{}};show("student");$("sBack").classList.toggle("hide",!fromApp);$("sForm").classList.remove("hide");$("sDone").classList.add("hide");renderStudent()}
+function backToApp(){history.pushState(null,"",location.pathname);route()}
+function keep(){if($("sName"))st.name=$("sName").value;parseExtras(form.extras).forEach((x,i)=>{const e=$("ex"+i);if(e&&!x.opts)st.ex[x.label]=e.value})}
+function renderStudent(){$("sTitle").textContent=form.title;$("sIntro").textContent=form.instructions||"Fill in your details below. It only takes a minute.";const ex=parseExtras(form.extras);
+ $("sForm").innerHTML=`<h2 style="font-size:28px;margin:14px 0 4px">Your details</h2><p class="muted">Fields marked * are required.</p>
+ <div class="field"><label>Full name *</label><input id="sName" value="${esc(st.name)}" placeholder="Your full name" autocomplete="name"></div>
+ <div class="field"><label>Region *</label><div class="chips">${Object.keys(regions).map(r=>`<button type="button" class="pill${st.region===r?" on":""}" onclick="pickRegion('${r}')">${r}</button>`).join("")}</div></div>
+ <div class="field"><label>College *</label><select id="sSchool" onchange="st.school=this.value"><option value="">${st.region?"Select your college":"Choose your region first"}</option>${(regions[st.region]||[]).map(s=>`<option${st.school===s?" selected":""}>${esc(s)}</option>`).join("")}</select></div>
+ <div class="field"><label>Shirt size *</label><div class="chips">${sizes.map((s,i)=>`<button type="button" class="pill${st.size===s?" on":""}" onclick="keep();st.size=sizes[${i}];renderStudent()">${esc(s)}</button>`).join("")}</div></div>
+ ${ex.map((x,i)=>`<div class="field"><label>${esc(x.label)} *</label>${x.opts?`<div class="chips">${x.opts.map((o,j)=>`<button type="button" class="pill${st.ex[x.label]===o?" on":""}" onclick="pickEx(${i},${j})">${esc(o)}</button>`).join("")}</div>`:`<input id="ex${i}" value="${esc(st.ex[x.label]||"")}" placeholder="${esc(x.label)}">`}</div>`).join("")}
+ <button class="primary" style="width:100%;margin-top:8px" onclick="submitStudent()">Submit information</button><div class="footerline">Please review your details before submitting.</div>`}
+function pickEx(i,j){keep();const x=parseExtras(form.extras)[i];st.ex[x.label]=x.opts[j];renderStudent()}
+function pickRegion(r){keep();st.region=r;st.school="";renderStudent()}
+function submitStudent(){run(async()=>{keep();const ex=parseExtras(form.extras),extras={};ex.forEach(x=>extras[x.label]=(st.ex[x.label]||"").trim());
+ if(!st.name.trim()||!st.region||!st.school||!st.size||ex.some(x=>!extras[x.label]))return toast("Please complete all required fields.");
+ await API.submit({name:st.name.trim(),region:st.region,school:st.school,size:st.size,extras,created_at:new Date().toISOString()});
+ $("sForm").classList.add("hide");$("sDone").classList.remove("hide");if(U)await loadPrivate()})}
+function resetStudent(){openStudent(!!U)}
+// ---------- visual effects ----------
+function tpw(b){const i=b.previousElementSibling;i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Show":"Hide"}
+(function(){
+ const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ function fx(host,dens){
+  host.insertAdjacentHTML("afterbegin",'<div class="aurora"><i></i><i></i><i></i></div><canvas class="fx"></canvas>');
+  const cv=host.querySelector("canvas"),c=cv.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2),glass=[...host.querySelectorAll(".glass")];
+  let W=0,H=0,P=[],m={x:-999,y:-999};
+  function size(){W=host.clientWidth;H=host.clientHeight;if(!W)return;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);
+   P=Array.from({length:Math.min(80,Math.floor(W*H/dens))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:Math.random()*1.6+.8}))}
+  host.addEventListener("pointermove",e=>{const r=host.getBoundingClientRect();m.x=e.clientX-r.left;m.y=e.clientY-r.top;host.style.setProperty("--mx",m.x+"px");host.style.setProperty("--my",m.y+"px");
+   const nx=m.x/r.width-.5,ny=m.y/r.height-.5;glass.forEach(g=>{const d=+g.dataset.d||20;g.style.translate=(nx*d)+"px "+(ny*d)+"px"})});
+  host.addEventListener("pointerleave",()=>{m.x=m.y=-999;glass.forEach(g=>g.style.translate="")});
+  function draw(){
+   if(host.clientWidth&&(host.clientWidth!==W||host.clientHeight!==H))size();
+   if(W){c.clearRect(0,0,W,H);
+    for(const p of P){if(!reduce){p.x+=p.vx;p.y+=p.vy}if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+     const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy);if(d<110&&!reduce){p.x+=dx/d*1.2;p.y+=dy/d*1.2}
+     c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fillStyle="rgba(255,255,255,.8)";c.fill()}
+    for(let i=0;i<P.length;i++){for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);if(d<120){c.strokeStyle="rgba(130,200,255,"+(1-d/120)*.35+")";c.beginPath();c.moveTo(P[i].x,P[i].y);c.lineTo(P[j].x,P[j].y);c.stroke()}}
+     const d=Math.hypot(P[i].x-m.x,P[i].y-m.y);if(d<170){c.strokeStyle="rgba(52,224,208,"+(1-d/170)*.7+")";c.beginPath();c.moveTo(P[i].x,P[i].y);c.lineTo(m.x,m.y);c.stroke()}}}
+   if(!reduce)requestAnimationFrame(draw)}
+  draw();
+ }
+ document.querySelectorAll(".loginleft").forEach(h=>fx(h,9000));
+ document.querySelectorAll(".hero").forEach(h=>fx(h,7000));
+ const words=["campus","community","network","future"],r=document.getElementById("rot");let k=0;
+ if(r&&!reduce)setInterval(()=>{r.classList.add("out");setTimeout(()=>{k=(k+1)%words.length;r.textContent=words[k];r.classList.remove("out")},350)},2600);
+})();
+boot();
+</script>
+</body></html>
