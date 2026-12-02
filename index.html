@@ -248,7 +248,7 @@ const demo={
 let fa,fs;if(!DEMO){firebase.initializeApp(FIREBASE_CONFIG);fa=firebase.auth();fs=firebase.firestore()}
 const rows=q=>q.docs.map(d=>({id:d.id,...d.data()}));
 const fb={
- async pub(){const[s,f,o,g]=await Promise.all([fs.doc("meta/site").get(),fs.doc("meta/form").get(),fs.doc("meta/owner").get(),fs.doc("meta/regions").get()]);return{site:s.exists?s.data():{name:"",logo:""},form:f.exists?f.data():form,regions:g.exists?g.data():null,claimed:o.exists}},async saveRegions(r){await fs.doc("meta/regions").set(r)},
+ async pub(){const[s,f,o,g]=await Promise.all([fs.doc("meta/site").get(),fs.doc("meta/form").get(),fs.doc("meta/owner").get(),fs.doc("meta/regions").get().catch(()=>({exists:false}))]);return{site:s.exists?s.data():{name:"",logo:""},form:f.exists?f.data():form,regions:g.exists?g.data():null,claimed:o.exists}},async saveRegions(r){await fs.doc("meta/regions").set(r)},
  uid(){return new Promise(r=>{const u=fa.onAuthStateChanged(x=>{u();r(x?x.uid:null)})})},
  async signUp(e,p){return(await fa.createUserWithEmailAndPassword(e,p)).user.uid},async signIn(e,p){await fa.signInWithEmailAndPassword(e,p)},async signOut(){await fa.signOut()},
  async profile(id){const d=await fs.doc("profiles/"+id).get();return d.exists?d.data():null},
