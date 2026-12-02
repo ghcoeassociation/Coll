@@ -146,6 +146,34 @@ th{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
 .gbubble:before{left:auto;right:-8px;bottom:auto;top:44%;border:8px solid transparent;border-left-color:#f3f6fd;border-right:0}
 .gtop{align-items:flex-end;margin-top:8px}
 @media(max-width:650px){.gfig{width:110px}}
+
+/* ===== Nana stands at the bottom + talks ===== */
+.guidebtn{--gw:122px;position:fixed;right:14px;bottom:0;left:auto;width:var(--gw);height:calc(var(--gw)*1.25);padding:0;gap:0;display:block;border:0;border-radius:0;background:var(--gimg) center bottom/contain no-repeat;box-shadow:none;transform-origin:50% 100%;animation:gbreathe 4.5s ease-in-out infinite;filter:drop-shadow(0 8px 10px #14243b40)}
+.guidebtn:hover{transform:none;filter:drop-shadow(0 8px 10px #14243b40) brightness(1.05)}.guidebtn:active{transform:none}
+.guidebtn .gm{display:none}
+.guidebtn span.gl{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);white-space:nowrap;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:7px 13px;box-shadow:0 10px 24px -10px #1b2e6a66;font-size:12.5px;font-weight:800}
+.guidebtn span.gl:after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.guidebtn:after{left:auto;right:16%;top:6%}
+.guidebtn.open span.gl,.guidebtn.open:after{display:none}
+.guidebtn.talk{animation:gtalk .55s ease-in-out infinite}
+@keyframes gbreathe{50%{transform:scale(1,1.015)}}
+@keyframes gtalk{0%,100%{transform:scale(1)}50%{transform:scale(1.035,1.02) rotate(-1deg)}}
+.guide,.guide.left{right:148px;left:auto;bottom:74px;width:min(390px,calc(100vw - 172px))}
+.guide:after{content:"";position:absolute;right:-9px;bottom:58px;border:9px solid transparent;border-left-color:#fff;border-right:0}
+.gtop{margin-top:0;align-items:stretch}
+.gbubble,.gbubble:before{background:none}.gbubble:before{display:none}
+.gbubble{padding:0 22px 0 0;margin:0;min-height:112px}
+.gvrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.gvrow button{padding:7px 11px;font-size:12px}
+.gvrow .on{background:var(--blue);color:#fff}
+.gvrow.hide{display:none}
+.content{padding-bottom:120px}
+@media(max-width:650px){
+ .guidebtn{--gw:86px;right:6px;bottom:0;padding:0}
+ .guide,.guide.left{left:12px;right:12px;width:auto;bottom:116px}
+ .guide:after{right:34px;bottom:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+}
+@media(prefers-reduced-motion:reduce){.guidebtn,.guidebtn.talk{animation:none!important}}
 </style>
 </head>
 <body>
@@ -456,14 +484,38 @@ const GUIDE={
   ["I’m the IT admin","The first person to create an account claims the portal. After that, sign in with your email and password to manage everything."]]};
 let gi=0,gview="boot";
 const gRole=()=>gview==="student"?"student":(U?U.role:"guest");
-document.body.insertAdjacentHTML("beforeend",`<button id="guideBtn" class="guidebtn" style="display:none" onclick="gToggle()" aria-label="How this site works"><span class="gm"></span><span class="gl">How it works</span></button>
-<div id="guide" class="guide hide" role="dialog" aria-label="Site guide"><button class="gx" onclick="gToggle()" aria-label="Close">✕</button><div class="gtop"><div class="gbubble"><b id="gTitle"></b><p id="gText"></p><button id="gGo" class="ghost small hide" onclick="gGo()">Show me</button></div><div class="gfig" role="img" aria-label="Your guide"></div></div><div class="gfoot"><div class="gdots" id="gDots"></div><div><button class="ghost small" id="gPrev" onclick="gStep(-1)">Back</button><button class="primary small" id="gNext" onclick="gStep(1)">Next</button></div></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<button id="guideBtn" class="guidebtn" style="display:none" onclick="gToggle()" aria-label="How this site works"><span class="gl">Tap me 👋</span></button>
+<div id="guide" class="guide hide" role="dialog" aria-label="Site guide"><button class="gx" onclick="gToggle()" aria-label="Close">✕</button><div class="gtop"><div class="gbubble"><b id="gTitle"></b><p id="gText"></p><div class="gvrow" id="gVRow"><button class="ghost small" id="gSpeak" onclick="gSpeakBtn()">🔊 Listen</button><button class="ghost small" id="gMute" onclick="gMute()">Auto-read: on</button></div><button id="gGo" class="ghost small hide" onclick="gGo()">Show me</button></div></div><div class="gfoot"><div class="gdots" id="gDots"></div><div><button class="ghost small" id="gPrev" onclick="gStep(-1)">Back</button><button class="primary small" id="gNext" onclick="gStep(1)">Next</button></div></div></div>`);
+const synth=window.speechSynthesis;let gVoice=null,gMuted=false,gSpeaking=false,gTok=0;
+try{gMuted=localStorage.getItem("nanaMuted")==="1"}catch(e){}
+function gPickVoice(){if(!synth)return;const v=synth.getVoices().filter(x=>/^en/i.test(x.lang));
+ for(const p of[/Google UK English Female/i,/Samantha|Karen|Serena|Moira|Tessa|Victoria|Fiona/i,/Microsoft.*(Aria|Jenny|Zira|Sonia|Libby|Hazel)/i,/female/i]){const f=v.find(x=>p.test(x.name));if(f){gVoice=f;return}}
+ gVoice=v[0]||null}
+if(synth){gPickVoice();synth.onvoiceschanged=gPickVoice}
+function gUI(){const b=$("guideBtn");if(!b)return;b.classList.toggle("talk",gSpeaking);
+ const sp=$("gSpeak"),mu=$("gMute");if(sp)sp.textContent=gSpeaking?"⏹ Stop":"🔊 Listen";
+ if(mu){mu.textContent=gMuted?"Auto-read: off":"Auto-read: on";mu.classList.toggle("on",!gMuted)}
+ const r=$("gVRow");if(r)r.classList.toggle("hide",!synth)}
+function gStop(){gTok++;if(synth)synth.cancel();gSpeaking=false;gUI()}
+function gSay(force){if(!synth)return;gStop();if(gMuted&&!force)return;
+ const s=GUIDE[gRole()][gi],t=++gTok;
+ const txt=(s[0].replace(/^\d+\.\s*/,"")+". "+s[1]).replace(/[“”"]/g,"").replace(/’/g,"'");
+ const parts=txt.match(/[^.!?]+[.!?]*\s*/g)||[txt];
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());
+  if(gVoice){u.voice=gVoice;u.lang=gVoice.lang}else u.lang="en-US";u.rate=1;u.pitch=1.1;
+  if(i===0)u.onstart=()=>{if(t===gTok){gSpeaking=true;gUI()}};
+  if(i===parts.length-1)u.onend=()=>{if(t===gTok){gSpeaking=false;gUI()}};
+  u.onerror=()=>{if(t===gTok){gSpeaking=false;gUI()}};
+  synth.speak(u)})}
+function gSpeakBtn(){if(gSpeaking)gStop();else gSay(true)}
+function gMute(){gMuted=!gMuted;try{localStorage.setItem("nanaMuted",gMuted?"1":"0")}catch(e){}gMuted?gStop():gSay();gUI()}
+addEventListener("pagehide",()=>{if(synth)synth.cancel()});
 function gRender(){const L=GUIDE[gRole()],s=L[gi];$("gTitle").textContent=s[0];$("gText").textContent=s[1];$("gGo").classList.toggle("hide",!(s[2]&&U));
- $("gDots").innerHTML=L.map((_,i)=>`<i class="${i===gi?"on":""}" onclick="gi=${i};gRender()"></i>`).join("");$("gPrev").style.visibility=gi?"visible":"hidden";$("gNext").textContent=gi===L.length-1?"Done":"Next"}
-function gToggle(){const g=$("guide");if(g.classList.contains("hide")){gi=0;gRender();g.classList.remove("hide")}else g.classList.add("hide")}
+ $("gDots").innerHTML=L.map((_,i)=>`<i class="${i===gi?"on":""}" onclick="gi=${i};gRender()"></i>`).join("");$("gPrev").style.visibility=gi?"visible":"hidden";$("gNext").textContent=gi===L.length-1?"Done":"Next";gUI();gSay()}
+function gToggle(){const g=$("guide"),b=$("guideBtn");if(g.classList.contains("hide")){gi=0;g.classList.remove("hide");b.classList.add("open");gRender()}else{g.classList.add("hide");b.classList.remove("open");gStop()}}
 function gStep(d){const L=GUIDE[gRole()];if(gi+d>=L.length)return gToggle();gi=Math.max(0,gi+d);gRender()}
 function gGo(){const t=GUIDE[gRole()][gi][2];if(t&&U)nav(t)}
-const _show=show;show=function(v){_show(v);gview=v;$("guideBtn").style.display=v==="boot"?"none":"";$("guide").classList.add("hide");$("guide").classList.toggle("left",v!=="app")};
+const _show=show;show=function(v){_show(v);gview=v;$("guideBtn").style.display=v==="boot"?"none":"";$("guide").classList.add("hide");$("guideBtn").classList.remove("open");gStop();$("guide").classList.toggle("left",v!=="app")};
 
 function tpw(b){const i=b.previousElementSibling;i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Show":"Hide"}
 (function(){
