@@ -246,9 +246,9 @@ th{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
  <div class="panel"><div class="panelhead"><div><h2>Recent submissions</h2><p>Latest students</p></div><button class="ghost small" onclick="nav('students')">See all</button></div><div id="recentStudents" class="list"></div></div></div></section>
  <section class="section" id="students"><div class="panel"><div class="panelhead"><div><h2>Student directory</h2><p>View and export submitted information</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost small del" id="delSel" style="display:none" onclick="delSelected()">Delete selected</button><button class="primary small" onclick="exportCsv()">Export CSV</button></div></div>
  <div class="formgrid"><div class="field"><input id="studentSearch" placeholder="Search name, college, details…" oninput="renderStudents()"></div><div class="field adminonly"><select id="regionFilter" onchange="renderStudents()"></select></div></div>
- <div class="tablewrap"><table><thead><tr><th class="adminonly" style="width:36px"><input type="checkbox" id="selAll" onchange="selAllRows(this.checked)" aria-label="Select all"></th><th>Name</th><th>Sector</th><th>College</th><th>Size</th><th>Details</th><th>Submitted</th><th class="adminonly"></th></tr></thead><tbody id="studentTable"></tbody></table></div></div></section>
+ <div class="tablewrap"><table><thead><tr><th class="adminonly" style="width:36px"><input type="checkbox" id="selAll" onchange="selAllRows(this.checked)" aria-label="Select all"></th><th>Name</th><th>Sector</th><th>College</th><th>College role</th><th>Size</th><th>Details</th><th>Submitted</th><th class="adminonly"></th></tr></thead><tbody id="studentTable"></tbody></table></div></div></section>
  <section class="section" id="forms"><div class="grid2"><div class="panel"><div class="panelhead"><div><h2>Student information form</h2><p>Decide what students submit</p></div></div>
- <div class="notice">Always asked: full name, sector, college and shirt size (M, L, XL, XXL, XXXL). Add anything else below.</div>
+ <div class="notice">Always asked: full name, sector, college, college role (executive or observer) and shirt size (M, L, XL, XXL, XXXL). Add anything else below.</div>
  <div class="field"><label>Form title</label><input id="formTitle"></div>
  <div class="field"><label>Instructions for students</label><textarea id="formInstructions" rows="3" placeholder="Tell students what they need to complete…"></textarea></div>
  <div class="field"><label>Extra questions (one per line)</label><textarea id="extraFields" rows="5" placeholder="Phone number&#10;Index number&#10;Level: 100, 200, 300, 400"></textarea><small class="muted">Tip: write <b>Question: choice, choice</b> to give students tappable choices.</small></div>
@@ -270,6 +270,9 @@ th{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
  <div class="field"><label>Small text under the name (optional)</label><input id="settingsTagline" maxlength="60" placeholder="e.g. Uniting students across Ghana"><small class="muted">Shows under the site name in the sidebar and on the sign-in pages. Leave empty to hide it.</small></div>
  <div class="field"><label>Logo (under 300 KB)</label><div class="row" style="display:flex;gap:14px;align-items:center"><div class="logo logoprev" id="logoPrev">EU</div><input type="file" id="settingsLogo" accept="image/*"></div></div><button class="primary" onclick="saveSettings()">Save identity</button></div>
  <div class="panel"><h2>Workspace details</h2><p class="muted">You’re the IT admin of this workspace. Executives only see students from their own sector.</p><div class="notice">Student link:<br><b id="settingsLink"></b></div></div>
+ <div class="panel"><h2>Guide voice</h2><p class="muted">The accent K Nyarko speaks with for everyone who uses the portal. Only you, the IT admin, can change it.</p>
+ <div class="field"><label>Voice language</label><select id="settingsVoice"><option value="gh">Ghanaian (recorded clips, then the closest African voice)</option><option value="ng">Nigerian English</option><option value="ke">Kenyan English</option><option value="za">South African English</option><option value="gb">British English</option><option value="us">American English</option></select><small class="muted">Ghanaian uses the clips in the voice folder when they exist. Other options use the voices installed on each person’s device.</small></div>
+ <div class="btns" style="display:flex;gap:10px;flex-wrap:wrap"><button class="ghost" onclick="gPreview()">▶ Preview</button><button class="primary" onclick="saveVoice()">Save voice</button></div></div>
  <div class="panel"><h2>Change password</h2><p class="muted">After you change it, every other device where you’re signed in is logged out. This device stays signed in.</p>
  <div class="field"><label>Current password</label><div class="pw"><input id="pwCur" type="password" placeholder="Current password" autocomplete="current-password"><button type="button" onclick="tpw(this)">Show</button></div></div>
  <div class="field"><label>New password</label><div class="pw"><input id="pwNew" type="password" placeholder="At least 6 characters" autocomplete="new-password"><button type="button" onclick="tpw(this)">Show</button></div></div>
@@ -343,7 +346,7 @@ function show(v){VIEWS.forEach(x=>$(x).classList.toggle("hide",x!==v));brand();s
 function route(){const h=location.hash;if(h==="#student")return openStudent(!!U);if(U)return enterApp();if(!claimed)return show("claim");if(h==="#join")return show("invite");show("login")}
 addEventListener("hashchange",route);
 function toLogin(){history.pushState(null,"",location.pathname);route()}
-async function loadPublic(){const p=await API.pub();site=p.site;form={...form,...p.form};if(p.regions)regions={...regions,...p.regions};claimed=p.claimed}
+async function loadPublic(){const p=await API.pub();site=p.site;try{gPickVoice()}catch(e){}form={...form,...p.form};if(p.regions)regions={...regions,...p.regions};claimed=p.claimed}
 async function loadPrivate(){const x=await API.priv(U);R=x.R;INV=x.INV;EX=x.EX}
 const SKN=id=>"sessKey_"+id,getSK=id=>{try{return localStorage.getItem(SKN(id))||""}catch(e){return""}},setSK=(id,k)=>{try{localStorage.setItem(SKN(id),k||"")}catch(e){}};
 let unwatch=null;
@@ -401,11 +404,11 @@ function renderOverview(){const a=U.role==="admin",first=U.name.split(" ")[0];
  const cs=count(R,r=>r.size);$("chartB").innerHTML=bars(sizes.map(s=>[s,cs[s]||0]));
  $("recentStudents").innerHTML=R.slice(0,4).map(s=>`<div class="rowitem"><div><strong>${esc(s.name)}</strong><small>${esc(s.school)}</small></div><span class="chip">${esc(s.region)}</span></div>`).join("")||`<div class="empty"><b>📭</b>No submissions yet.<br>Share the student link to get started.</div>`}
 function filtered(){const q=($("studentSearch").value||"").toLowerCase(),rg=$("regionFilter").value;
- return R.filter(s=>(!rg||s.region===rg)&&(s.name+s.region+s.school+s.size+Object.values(s.extras||{}).join(" ")).toLowerCase().includes(q))}
+ return R.filter(s=>(!rg||s.region===rg)&&(s.name+s.region+s.school+(s.collegeRole||"")+s.size+Object.values(s.extras||{}).join(" ")).toLowerCase().includes(q))}
 const selS=new Set();
 function renderStudents(){const f=$("regionFilter");if(!f.options.length)f.innerHTML='<option value="">All sectors</option>'+Object.keys(regions).map(r=>`<option>${r}</option>`).join("");
  const a=U.role==="admin",L=filtered();[...selS].forEach(id=>{if(!R.some(r=>r.id===id))selS.delete(id)});
- $("studentTable").innerHTML=L.map(s=>`<tr>${a?`<td><input type="checkbox" ${selS.has(s.id)?"checked":""} onchange="toggleSel('${esc(s.id)}',this.checked)" aria-label="Select"></td>`:""}<td><b>${esc(s.name)}</b></td><td><span class="chip">${esc(s.region)}</span></td><td>${esc(s.school)}</td><td>${esc(s.size)}</td><td>${esc(Object.entries(s.extras||{}).map(([k,v])=>k+": "+v).join(" · "))}</td><td>${new Date(s.created_at).toLocaleDateString()}</td>${a?`<td style="white-space:nowrap"><button class="ghost small" onclick="editStudent('${esc(s.id)}')">Edit</button> <button class="ghost small del" onclick="delStudent('${esc(s.id)}')">Delete</button></td>`:""}</tr>`).join("")||`<tr><td colspan="8" class="empty">No matching records yet.</td></tr>`;
+ $("studentTable").innerHTML=L.map(s=>`<tr>${a?`<td><input type="checkbox" ${selS.has(s.id)?"checked":""} onchange="toggleSel('${esc(s.id)}',this.checked)" aria-label="Select"></td>`:""}<td><b>${esc(s.name)}</b></td><td><span class="chip">${esc(s.region)}</span></td><td>${esc(s.school)}</td><td>${s.collegeRole?`<span class="chip">${esc(s.collegeRole)}</span>`:"—"}</td><td>${esc(s.size)}</td><td>${esc(Object.entries(s.extras||{}).map(([k,v])=>k+": "+v).join(" · "))}</td><td>${new Date(s.created_at).toLocaleDateString()}</td>${a?`<td style="white-space:nowrap"><button class="ghost small" onclick="editStudent('${esc(s.id)}')">Edit</button> <button class="ghost small del" onclick="delStudent('${esc(s.id)}')">Delete</button></td>`:""}</tr>`).join("")||`<tr><td colspan="9" class="empty">No matching records yet.</td></tr>`;
  if(a){$("selAll").checked=L.length>0&&L.every(s=>selS.has(s.id));$("delSel").style.display=selS.size?"":"none";$("delSel").textContent="Delete selected ("+selS.size+")"}}
 function toggleSel(id,on){on?selS.add(id):selS.delete(id);renderStudents()}
 function selAllRows(on){filtered().forEach(s=>on?selS.add(s.id):selS.delete(s.id));renderStudents()}
@@ -414,11 +417,11 @@ function delStudent(id){const s=R.find(x=>x.id===id);if(s&&confirm("Delete the r
 function delSelected(){const ids=[...selS];if(ids.length&&confirm("Delete "+ids.length+" selected student record"+(ids.length>1?"s":"")+"? This can’t be undone."))removeStudents(ids,ids.length+" records deleted.")}
 function esFill(cur){const r=$("esRegion").value,l=[...(regions[r]||[])];if(cur&&!l.includes(cur))l.unshift(cur);$("esSchool").innerHTML=l.map(x=>`<option${x===cur?" selected":""}>${esc(x)}</option>`).join("")}
 function editStudent(id){const s=R.find(x=>x.id===id);if(!s)return;closeExec();const m=document.createElement("div");m.className="modalback";m.id="execModal";
- m.innerHTML=`<div class="modal"><h2 style="margin-top:0">Edit student</h2><div class="field"><label>Full name</label><input id="esName" value="${esc(s.name)}"></div><div class="field"><label>Sector</label><select id="esRegion" onchange="esFill('')">${Object.keys(regions).map(r=>`<option${r===s.region?" selected":""}>${r}</option>`).join("")}</select></div><div class="field"><label>College</label><select id="esSchool"></select></div><div class="field"><label>Shirt size</label><select id="esSize">${sizes.map(z=>`<option${z===s.size?" selected":""}>${z}</option>`).join("")}</select></div><div style="display:flex;gap:10px;margin-top:18px"><button class="primary" onclick="saveStudent('${esc(id)}')">Save changes</button><button class="ghost" onclick="closeExec()">Cancel</button></div></div>`;
+ m.innerHTML=`<div class="modal"><h2 style="margin-top:0">Edit student</h2><div class="field"><label>Full name</label><input id="esName" value="${esc(s.name)}"></div><div class="field"><label>Sector</label><select id="esRegion" onchange="esFill('')">${Object.keys(regions).map(r=>`<option${r===s.region?" selected":""}>${r}</option>`).join("")}</select></div><div class="field"><label>College</label><select id="esSchool"></select></div><div class="field"><label>College role</label><select id="esRole"><option value="">—</option>${COLROLES.map(z=>`<option${z===s.collegeRole?" selected":""}>${z}</option>`).join("")}</select></div><div class="field"><label>Shirt size</label><select id="esSize">${sizes.map(z=>`<option${z===s.size?" selected":""}>${z}</option>`).join("")}</select></div><div style="display:flex;gap:10px;margin-top:18px"><button class="primary" onclick="saveStudent('${esc(id)}')">Save changes</button><button class="ghost" onclick="closeExec()">Cancel</button></div></div>`;
  m.addEventListener("click",ev=>{if(ev.target===m)closeExec()});document.body.appendChild(m);esFill(s.school)}
-function saveStudent(id){run(async()=>{const name=$("esName").value.trim(),region=$("esRegion").value,school=$("esSchool").value,size=$("esSize").value;if(!name||!school)return toast("Name and college are required.");await API.updateResponse(id,{name,region,school,size});closeExec();await loadPrivate();renderAll();toast("Student record updated.")})}
+function saveStudent(id){run(async()=>{const name=$("esName").value.trim(),region=$("esRegion").value,school=$("esSchool").value,size=$("esSize").value,collegeRole=$("esRole").value;if(!name||!school)return toast("Name and college are required.");await API.updateResponse(id,{name,region,school,collegeRole,size});closeExec();await loadPrivate();renderAll();toast("Student record updated.")})}
 function exportCsv(){const l=filtered(),keys=[...new Set(l.flatMap(s=>Object.keys(s.extras||{})))],q=v=>'"'+String(v??"").replaceAll('"','""')+'"';
- const t=[["Name","Sector","College","Shirt size",...keys,"Submitted"],...l.map(s=>[s.name,s.region,s.school,s.size,...keys.map(k=>(s.extras||{})[k]||""),s.created_at])].map(r=>r.map(q).join(",")).join("\n");
+ const t=[["Name","Sector","College","College role","Shirt size",...keys,"Submitted"],...l.map(s=>[s.name,s.region,s.school,s.collegeRole||"",s.size,...keys.map(k=>(s.extras||{})[k]||""),s.created_at])].map(r=>r.map(q).join(",")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="student-records.csv";a.click();toast("CSV downloaded.")}
 function renderForm(){if(document.activeElement&&["formTitle","formInstructions","extraFields"].includes(document.activeElement.id))return;
  $("formTitle").value=form.title;$("formInstructions").value=form.instructions||"";$("extraFields").value=form.extras||"";$("studentLink").value=link()}
@@ -468,28 +471,30 @@ function addSchool(r){run(async()=>{const v=($("add_"+r).value||"").trim();if(!v
 function editSchool(r,i){const v=prompt("Rename college",regions[r][i]);if(v===null)return;const n=v.trim();if(!n)return toast("The college name can’t be empty.");if(n===regions[r][i])return;run(()=>changeSchools(()=>{regions[r][i]=n},"College updated."))}
 function removeSchool(r,i){if(!confirm("Remove “"+regions[r][i]+"” from "+r+"? Students can no longer pick it, but existing records stay."))return;run(()=>changeSchools(()=>regions[r].splice(i,1),"College removed."))}
 function resetSchools(){if(!confirm("Restore the original college list for all sectors? Your changes will be replaced."))return;run(()=>changeSchools(()=>{regions=JSON.parse(JSON.stringify(DEFREG))},"Default college list restored."))}
-function renderSettings(){if(document.activeElement&&/^settings(Name|Tagline)$/.test(document.activeElement.id))return;$("settingsName").value=site.name;$("settingsTagline").value=site.tagline||"";$("settingsLink").textContent=link();$("logoPrev").innerHTML=site.logo?`<img src="${esc(site.logo)}" alt="">`:esc(initials(nameOf()))}
+function renderSettings(){if(document.activeElement&&/^settings(Name|Tagline)$/.test(document.activeElement.id))return;$("settingsName").value=site.name;$("settingsTagline").value=site.tagline||"";$("settingsVoice").value=site.voice||"gh";$("settingsLink").textContent=link();$("logoPrev").innerHTML=site.logo?`<img src="${esc(site.logo)}" alt="">`:esc(initials(nameOf()))}
 function saveSettings(){run(async()=>{const n=$("settingsName").value.trim(),f=$("settingsLogo").files[0],p={};if(n)p.name=n;p.tagline=$("settingsTagline").value.trim();if(f)p.logo=await readImg(f);await API.saveSite(p);Object.assign(site,p);brand();renderAll();toast("Portal identity saved.")})}
 function renderAll(){if(!U)return;renderOverview();renderStudents();renderForm();renderExec();renderSchools();renderSettings()}
 
 // ---------- student form ----------
 function parseExtras(t){return(t||"").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf(":");if(i>0){const o=x.slice(i+1).split(",").map(s=>s.trim()).filter(Boolean);if(o.length>1)return{label:x.slice(0,i).trim(),opts:o}}return{label:x,opts:null}})}
-function openStudent(fromApp){st={region:"",school:"",size:"",name:"",ex:{}};show("student");$("sBack").classList.toggle("hide",!fromApp);$("sForm").classList.remove("hide");$("sDone").classList.add("hide");renderStudent()}
+function openStudent(fromApp){st={region:"",school:"",collegeRole:"",size:"",name:"",ex:{}};show("student");$("sBack").classList.toggle("hide",!fromApp);$("sForm").classList.remove("hide");$("sDone").classList.add("hide");renderStudent()}
 function backToApp(){history.pushState(null,"",location.pathname);route()}
 function keep(){if($("sName"))st.name=$("sName").value;parseExtras(form.extras).forEach((x,i)=>{const e=$("ex"+i);if(e&&!x.opts)st.ex[x.label]=e.value})}
 function renderStudent(){$("sTitle").textContent=form.title;$("sIntro").textContent=form.instructions||"Fill in your details below. It only takes a minute.";const ex=parseExtras(form.extras);
  $("sForm").innerHTML=`<h2 style="font-size:28px;margin:14px 0 4px">Your details</h2><p class="muted">Fields marked * are required.</p>
  <div class="field"><label>Full name *</label><input id="sName" value="${esc(st.name)}" placeholder="Your full name" autocomplete="name"></div>
  <div class="field"><label>Sector *</label><div class="chips">${Object.keys(regions).map(r=>`<button type="button" class="pill${st.region===r?" on":""}" onclick="pickRegion('${r}')">${r}</button>`).join("")}</div></div>
- <div class="field"><label>College *</label><select id="sSchool" onchange="st.school=this.value"><option value="">${st.region?"Select your college":"Choose your sector first"}</option>${(regions[st.region]||[]).map(s=>`<option${st.school===s?" selected":""}>${esc(s)}</option>`).join("")}</select></div>
+ <div class="field"><label>College *</label><select id="sSchool" onchange="keep();st.school=this.value;renderStudent()"><option value="">${st.region?"Select your college":"Choose your sector first"}</option>${(regions[st.region]||[]).map(s=>`<option${st.school===s?" selected":""}>${esc(s)}</option>`).join("")}</select></div>
+ ${st.school?`<div class="field"><label>Your role in the college *</label><div class="chips">${COLROLES.map(r=>`<button type="button" class="pill${st.collegeRole===r?" on":""}" onclick="keep();st.collegeRole='${r}';renderStudent()">${r}</button>`).join("")}</div></div>`:""}
  <div class="field"><label>Shirt size *</label><div class="chips">${sizes.map((s,i)=>`<button type="button" class="pill${st.size===s?" on":""}" onclick="keep();st.size=sizes[${i}];renderStudent()">${esc(s)}</button>`).join("")}</div></div>
  ${ex.map((x,i)=>`<div class="field"><label>${esc(x.label)} *</label>${x.opts?`<div class="chips">${x.opts.map((o,j)=>`<button type="button" class="pill${st.ex[x.label]===o?" on":""}" onclick="pickEx(${i},${j})">${esc(o)}</button>`).join("")}</div>`:`<input id="ex${i}" value="${esc(st.ex[x.label]||"")}" placeholder="${esc(x.label)}">`}</div>`).join("")}
  <button class="primary" style="width:100%;margin-top:8px" onclick="submitStudent()">Submit information</button><div class="footerline">Please review your details before submitting.</div>`}
+const COLROLES=["College executive","College observer"];
 function pickEx(i,j){keep();const x=parseExtras(form.extras)[i];st.ex[x.label]=x.opts[j];renderStudent()}
 function pickRegion(r){keep();st.region=r;st.school="";renderStudent()}
 function submitStudent(){run(async()=>{keep();const ex=parseExtras(form.extras),extras={};ex.forEach(x=>extras[x.label]=(st.ex[x.label]||"").trim());
- if(!st.name.trim()||!st.region||!st.school||!st.size||ex.some(x=>!extras[x.label]))return toast("Please complete all required fields.");
- await API.submit({name:st.name.trim(),region:st.region,school:st.school,size:st.size,extras,created_at:new Date().toISOString()});
+ if(!st.name.trim()||!st.region||!st.school||!st.collegeRole||!st.size||ex.some(x=>!extras[x.label]))return toast("Please complete all required fields.");
+ await API.submit({name:st.name.trim(),region:st.region,school:st.school,collegeRole:st.collegeRole,size:st.size,extras,created_at:new Date().toISOString()});
  $("sForm").classList.add("hide");$("sDone").classList.remove("hide");if(U)await loadPrivate()})}
 function resetStudent(){openStudent(!!U)}
 // ---------- visual effects ----------
@@ -507,7 +512,7 @@ const GUIDE={
   ["Need something changed?","Executives view records only. If a record needs fixing or removing, ask the IT admin."]],
  student:[["Hi, I’m K Nyarko!","Let me help you fill this in. It only takes about a minute."],
   ["1. Pick your sector","Tap your sector first. Your list of colleges depends on it."],
-  ["2. Choose college and shirt size","Select your college from the list, then tap your shirt size. Answer any extra questions your executives added."],
+  ["2. College, role and shirt size","Select your college, then tell us if you are a college executive or a college observer. Next, tap your shirt size and answer any extra questions."],
   ["3. Submit","Check your details, then press Submit. Your information goes straight to your sector’s executives."]],
  guest:[["Hi, I’m K Nyarko, your guide!","This portal helps your association organize students, executives and sectors in one place."],
   ["I’m a student","Tap “I’m a student: fill my information”. No account is needed. Pick your sector, college and shirt size, then submit."],
@@ -516,29 +521,33 @@ const GUIDE={
 let gi=0,gview="boot";
 const gRole=()=>gview==="student"?"student":(U?U.role:"guest");
 document.body.insertAdjacentHTML("beforeend",`<button id="guideBtn" class="guidebtn" style="display:none" onclick="gToggle()" aria-label="How this site works"><span class="gl">Tap me 👋</span></button>
-<div id="guide" class="guide hide" role="dialog" aria-label="Site guide"><button class="gx" onclick="gToggle()" aria-label="Close">✕</button><div class="gtop"><div class="gbubble"><b id="gTitle"></b><p id="gText"></p><div class="gvrow" id="gVRow"><button class="ghost small" id="gSpeak" onclick="gSpeakBtn()">🔊 Listen</button><button class="ghost small" id="gMute" onclick="gMute()">Auto-read: on</button><button class="ghost small" id="gVoiceBtn" onclick="gNextVoice()">🎙 Change voice</button></div><button id="gGo" class="ghost small hide" onclick="gGo()">Show me</button></div></div><div class="gfoot"><div class="gdots" id="gDots"></div><div><button class="ghost small" id="gPrev" onclick="gStep(-1)">Back</button><button class="primary small" id="gNext" onclick="gStep(1)">Next</button></div></div></div>`);
+<div id="guide" class="guide hide" role="dialog" aria-label="Site guide"><button class="gx" onclick="gToggle()" aria-label="Close">✕</button><div class="gtop"><div class="gbubble"><b id="gTitle"></b><p id="gText"></p><div class="gvrow" id="gVRow"><button class="ghost small" id="gSpeak" onclick="gSpeakBtn()">🔊 Listen</button><button class="ghost small" id="gMute" onclick="gMute()">Auto-read: on</button></div><button id="gGo" class="ghost small hide" onclick="gGo()">Show me</button></div></div><div class="gfoot"><div class="gdots" id="gDots"></div><div><button class="ghost small" id="gPrev" onclick="gStep(-1)">Back</button><button class="primary small" id="gNext" onclick="gStep(1)">Next</button></div></div></div>`);
 const synth=window.speechSynthesis;let gVoice=null,gMuted=false,gSpeaking=false,gTok=0;
 try{gMuted=localStorage.getItem("nanaMuted")==="1"}catch(e){}
 const FEM=/female|zira|hazel|aria|jenny|sonia|libby|samantha|karen|serena|moira|tessa|victoria|fiona|susan|catherine|ezinne|asilia|imani|leah|natasha|clara/i;
-let gList=[];
-function gRank(v){const af=/^en[-_](NG|GH|KE|TZ|ZA|UG)/i.test(v.lang)||/nigeria|ghana|kenya|tanzania|south africa|uganda/i.test(v.name);
- const order=["NG","GH","KE","TZ","UG","ZA"],m=v.lang.match(/^en[-_]([A-Za-z]{2})/),i=m?order.indexOf(m[1].toUpperCase()):-1;
- return(af?0:100)+(FEM.test(v.name)?10:0)+(i<0?5:i)}
-function gPickVoice(){if(!synth)return;
- gList=synth.getVoices().filter(x=>/^en/i.test(x.lang)).sort((x,y)=>gRank(x)-gRank(y));
- let saved="";try{saved=localStorage.getItem("kVoice")||""}catch(e){}
- gVoice=gList.find(x=>x.voiceURI===saved)||gList[0]||null;gUI()}
-function gNextVoice(){if(!gList.length)return toast("No other voices are installed on this device.");
- const i=gList.indexOf(gVoice);gVoice=gList[(i+1)%gList.length];
- try{localStorage.setItem("kVoice",gVoice.voiceURI)}catch(e){}gSay(true)}
+const VORD={gh:["GH","NG","KE","TZ","UG","ZA"],ng:["NG"],ke:["KE"],za:["ZA"],gb:["GB"],us:["US"]};
+function gVoiceFor(k){if(!synth)return null;const order=VORD[k]||VORD.gh;
+ const sc=v=>{const m=v.lang.match(/^en[-_]([A-Za-z]{2})/i),i=m?order.indexOf(m[1].toUpperCase()):-1;return(i<0?100:i)+(FEM.test(v.name)?10:0)};
+ return synth.getVoices().filter(x=>/^en/i.test(x.lang)).sort((x,y)=>sc(x)-sc(y))[0]||null}
+function gPickVoice(){gVoice=gVoiceFor((site&&site.voice)||"gh");gUI()}
+function gPreview(){if(!synth)return toast("This browser can’t play voices.");gStop();const v=gVoiceFor($("settingsVoice").value),u=new SpeechSynthesisUtterance("Hello! I am Kay Nyarko, your guide.");if(v){u.voice=v;u.lang=v.lang}else u.lang="en-US";u.rate=1.02;u.pitch=1.2;synth.speak(u)}
+function saveVoice(){run(async()=>{const v=$("settingsVoice").value;await API.saveSite({voice:v});site.voice=v;gPickVoice();toast("Guide voice saved for everyone.")})}
 if(synth){gPickVoice();synth.onvoiceschanged=gPickVoice}
 function gUI(){const b=$("guideBtn");if(!b)return;b.classList.toggle("talk",gSpeaking);
  const sp=$("gSpeak"),mu=$("gMute");if(sp)sp.textContent=gSpeaking?"⏹ Stop":"🔊 Listen";
  if(mu){mu.textContent=gMuted?"Auto-read: off":"Auto-read: on";mu.classList.toggle("on",!gMuted)}
- const vb=$("gVoiceBtn");if(vb)vb.title=gVoice?gVoice.name+" ("+gVoice.lang+")":"Default voice";const r=$("gVRow");if(r)r.classList.toggle("hide",!synth)}
-function gStop(){gTok++;if(synth)synth.cancel();gSpeaking=false;gUI()}
-function gSay(force){if(!synth)return;gStop();if(gMuted&&!force)return;
- const s=GUIDE[gRole()][gi],t=++gTok;
+ const r=$("gVRow");if(r)r.classList.toggle("hide",!synth)}
+function gStop(){gTok++;if(gAud){try{gAud.pause()}catch(e){}gAud=null}if(synth)synth.cancel();gSpeaking=false;gUI()}
+const VOICE_DIR="voice/";let gAud=null;
+function gSay(force){gStop();if(gMuted&&!force)return;const t=gTok;let fell=false;
+ const fb=()=>{if(fell||t!==gTok)return;fell=true;gAud=null;gTTS(t)};
+ if((site.voice||"gh")!=="gh")return gTTS(t);
+ try{const a=new Audio(VOICE_DIR+gRole()+"-"+gi+".mp3");gAud=a;
+  a.onplaying=()=>{if(t===gTok){fell=true;gSpeaking=true;gUI()}};
+  a.onended=()=>{if(t===gTok){gSpeaking=false;gAud=null;gUI()}};
+  a.onerror=fb;a.play().catch(fb)}catch(e){fb()}}
+function gTTS(t){if(!synth)return;
+ const s=GUIDE[gRole()][gi];
  const txt=(s[0].replace(/^\d+\.\s*/,"")+". "+s[1]).replace(/[“”"]/g,"").replace(/’/g,"'").replace(/\bK Nyarko\b/g,"Kay Nyarko");
  const parts=txt.match(/[^.!?]+[.!?]*\s*/g)||[txt];
  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());
