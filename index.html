@@ -147,6 +147,8 @@ th{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
 .gtop{align-items:flex-end;margin-top:8px}
 @media(max-width:650px){.gfig{width:110px}}
 
+.bname{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.btag{font-family:Inter,sans-serif;font-weight:500;font-size:11.5px;opacity:.72;margin-top:3px;letter-spacing:.1px;white-space:normal;overflow-wrap:anywhere}
 /* ===== K Nyarko stands at the bottom + talks ===== */
 .guidebtn{--gw:122px;position:fixed;right:14px;bottom:0;left:auto;width:var(--gw);height:calc(var(--gw)*1.25);padding:0;gap:0;display:block;border:0;border-radius:0;background:var(--gimg) center bottom/contain no-repeat;box-shadow:none;transform-origin:50% 100%;animation:gbreathe 4.5s ease-in-out infinite;filter:drop-shadow(0 8px 10px #14243b40)}
 .guidebtn:hover{transform:none;filter:drop-shadow(0 8px 10px #14243b40) brightness(1.05)}.guidebtn:active{transform:none}
@@ -265,6 +267,7 @@ th{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
  <button class="primary" onclick="bulkInvite()">Generate invitations</button><div id="bulkOut" style="margin-top:16px"></div></div></section>
  <section class="section" id="schools"><div class="panel"><div class="panelhead"><div><h2>Sectors &amp; affiliated colleges</h2><p id="schoolSub"></p></div></div><div id="schoolTools"></div><div class="grid3" id="regionCards"></div></div></section>
  <section class="section" id="settings"><div class="grid2"><div class="panel"><h2>Portal identity</h2><div class="field"><label>Association name</label><input id="settingsName"></div>
+ <div class="field"><label>Small text under the name (optional)</label><input id="settingsTagline" maxlength="60" placeholder="e.g. Uniting students across Ghana"><small class="muted">Shows under the site name in the sidebar and on the sign-in pages. Leave empty to hide it.</small></div>
  <div class="field"><label>Logo (under 300 KB)</label><div class="row" style="display:flex;gap:14px;align-items:center"><div class="logo logoprev" id="logoPrev">EU</div><input type="file" id="settingsLogo" accept="image/*"></div></div><button class="primary" onclick="saveSettings()">Save identity</button></div>
  <div class="panel"><h2>Workspace details</h2><p class="muted">You’re the IT admin of this workspace. Executives only see students from their own sector.</p><div class="notice">Student link:<br><b id="settingsLink"></b></div></div>
  <div class="panel"><h2>Change password</h2><p class="muted">After you change it, every other device where you’re signed in is logged out. This device stays signed in.</p>
@@ -335,7 +338,7 @@ const API=DEMO?demo:fb;
 // ---------- views ----------
 const VIEWS=["boot","login","claim","invite","student","app"];
 function brand(){document.querySelectorAll(".logo").forEach(l=>l.innerHTML=site.logo?`<img src="${esc(site.logo)}" alt="">`:esc(initials(nameOf())));
- document.querySelectorAll(".bname").forEach(e=>e.textContent=nameOf());$("loginTitle").textContent=site.name?"Sign in to "+site.name:"Sign in to your portal";$("topName").textContent=nameOf();document.title=nameOf();const tc=Object.values(regions).flat().length;document.querySelectorAll(".g2 b").forEach(e=>e.textContent=tc)}
+ document.querySelectorAll(".bname").forEach(e=>{e.textContent=nameOf();if(site.tagline){const t=document.createElement("small");t.className="btag";t.textContent=site.tagline;e.appendChild(t)}});$("loginTitle").textContent=site.name?"Sign in to "+site.name:"Sign in to your portal";$("topName").textContent=nameOf();document.title=nameOf();const tc=Object.values(regions).flat().length;document.querySelectorAll(".g2 b").forEach(e=>e.textContent=tc)}
 function show(v){VIEWS.forEach(x=>$(x).classList.toggle("hide",x!==v));brand();scrollTo(0,0)}
 function route(){const h=location.hash;if(h==="#student")return openStudent(!!U);if(U)return enterApp();if(!claimed)return show("claim");if(h==="#join")return show("invite");show("login")}
 addEventListener("hashchange",route);
@@ -465,8 +468,8 @@ function addSchool(r){run(async()=>{const v=($("add_"+r).value||"").trim();if(!v
 function editSchool(r,i){const v=prompt("Rename college",regions[r][i]);if(v===null)return;const n=v.trim();if(!n)return toast("The college name can’t be empty.");if(n===regions[r][i])return;run(()=>changeSchools(()=>{regions[r][i]=n},"College updated."))}
 function removeSchool(r,i){if(!confirm("Remove “"+regions[r][i]+"” from "+r+"? Students can no longer pick it, but existing records stay."))return;run(()=>changeSchools(()=>regions[r].splice(i,1),"College removed."))}
 function resetSchools(){if(!confirm("Restore the original college list for all sectors? Your changes will be replaced."))return;run(()=>changeSchools(()=>{regions=JSON.parse(JSON.stringify(DEFREG))},"Default college list restored."))}
-function renderSettings(){if(document.activeElement&&document.activeElement.id==="settingsName")return;$("settingsName").value=site.name;$("settingsLink").textContent=link();$("logoPrev").innerHTML=site.logo?`<img src="${esc(site.logo)}" alt="">`:esc(initials(nameOf()))}
-function saveSettings(){run(async()=>{const n=$("settingsName").value.trim(),f=$("settingsLogo").files[0],p={};if(n)p.name=n;if(f)p.logo=await readImg(f);await API.saveSite(p);Object.assign(site,p);brand();renderAll();toast("Portal identity saved.")})}
+function renderSettings(){if(document.activeElement&&/^settings(Name|Tagline)$/.test(document.activeElement.id))return;$("settingsName").value=site.name;$("settingsTagline").value=site.tagline||"";$("settingsLink").textContent=link();$("logoPrev").innerHTML=site.logo?`<img src="${esc(site.logo)}" alt="">`:esc(initials(nameOf()))}
+function saveSettings(){run(async()=>{const n=$("settingsName").value.trim(),f=$("settingsLogo").files[0],p={};if(n)p.name=n;p.tagline=$("settingsTagline").value.trim();if(f)p.logo=await readImg(f);await API.saveSite(p);Object.assign(site,p);brand();renderAll();toast("Portal identity saved.")})}
 function renderAll(){if(!U)return;renderOverview();renderStudents();renderForm();renderExec();renderSchools();renderSettings()}
 
 // ---------- student form ----------
