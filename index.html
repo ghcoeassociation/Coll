@@ -351,7 +351,7 @@ const fb={
  async submit(r){await fs.collection("responses").add(r)},async saveSite(p){await fs.doc("meta/site").set(p,{merge:true})},async saveForm(f){await fs.doc("meta/form").set(f)},
  async addInvite(i){await fs.doc("invites/"+i.code).set({position:i.position,region:i.region,used:false,...(i.kind?{kind:i.kind}:{}),...(i.name?{name:i.name}:{}),...(i.phone?{phone:i.phone}:{})})},async delInvite(c){await fs.doc("invites/"+c).delete()},async updateProfile(id,p){await fs.doc("profiles/"+id).update(p)},async delProfile(id){await fs.doc("profiles/"+id).delete()},async delResponses(ids){for(let i=0;i<ids.length;i+=400){const b=fs.batch();ids.slice(i,i+400).forEach(x=>b.delete(fs.doc("responses/"+x)));await b.commit()}},async updateResponse(id,p){await fs.doc("responses/"+id).update(p)},async bulkUpdate(c,ids,p){for(let i=0;i<ids.length;i+=400){const b=fs.batch();ids.slice(i,i+400).forEach(x=>b.update(fs.doc(c+"/"+x),p));await b.commit()}}};
 const API=DEMO?demo:fb;
-["saveForm","saveSite","saveRegions","addInvite","delInvite","updateProfile","delProfile","delResponses","updateResponse","bulkUpdate"].forEach(k=>{const f=API[k];API[k]=function(...a){if(U&&U.role==="helper")throw Error("View-only access. Link admins can’t make changes.");return f.apply(this,a)}});
+["saveForm","saveSite","saveRegions","addInvite","delInvite","updateProfile","updateResponse","bulkUpdate"].forEach(k=>{const f=API[k];API[k]=function(...a){if(U&&U.role==="helper")throw Error("View-only access. Link admins can’t make changes.");return f.apply(this,a)}});
 
 // ---------- views ----------
 const VIEWS=["boot","login","claim","invite","student","app"];
