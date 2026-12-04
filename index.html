@@ -147,7 +147,7 @@ th{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
 .gtop{align-items:flex-end;margin-top:8px}
 @media(max-width:650px){.gfig{width:110px}}
 
-/* ===== Nana stands at the bottom + talks ===== */
+/* ===== K Nyarko stands at the bottom + talks ===== */
 .guidebtn{--gw:122px;position:fixed;right:14px;bottom:0;left:auto;width:var(--gw);height:calc(var(--gw)*1.25);padding:0;gap:0;display:block;border:0;border-radius:0;background:var(--gimg) center bottom/contain no-repeat;box-shadow:none;transform-origin:50% 100%;animation:gbreathe 4.5s ease-in-out infinite;filter:drop-shadow(0 8px 10px #14243b40)}
 .guidebtn:hover{transform:none;filter:drop-shadow(0 8px 10px #14243b40) brightness(1.05)}.guidebtn:active{transform:none}
 .guidebtn .gm{display:none}
@@ -266,7 +266,12 @@ th{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
  <section class="section" id="schools"><div class="panel"><div class="panelhead"><div><h2>Sectors &amp; affiliated colleges</h2><p id="schoolSub"></p></div></div><div id="schoolTools"></div><div class="grid3" id="regionCards"></div></div></section>
  <section class="section" id="settings"><div class="grid2"><div class="panel"><h2>Portal identity</h2><div class="field"><label>Association name</label><input id="settingsName"></div>
  <div class="field"><label>Logo (under 300 KB)</label><div class="row" style="display:flex;gap:14px;align-items:center"><div class="logo logoprev" id="logoPrev">EU</div><input type="file" id="settingsLogo" accept="image/*"></div></div><button class="primary" onclick="saveSettings()">Save identity</button></div>
- <div class="panel"><h2>Workspace details</h2><p class="muted">You’re the IT admin of this workspace. Executives only see students from their own sector.</p><div class="notice">Student link:<br><b id="settingsLink"></b></div></div></div></section>
+ <div class="panel"><h2>Workspace details</h2><p class="muted">You’re the IT admin of this workspace. Executives only see students from their own sector.</p><div class="notice">Student link:<br><b id="settingsLink"></b></div></div>
+ <div class="panel"><h2>Change password</h2><p class="muted">After you change it, every other device where you’re signed in is logged out. This device stays signed in.</p>
+ <div class="field"><label>Current password</label><div class="pw"><input id="pwCur" type="password" placeholder="Current password" autocomplete="current-password"><button type="button" onclick="tpw(this)">Show</button></div></div>
+ <div class="field"><label>New password</label><div class="pw"><input id="pwNew" type="password" placeholder="At least 6 characters" autocomplete="new-password"><button type="button" onclick="tpw(this)">Show</button></div></div>
+ <div class="field"><label>Confirm new password</label><div class="pw"><input id="pwNew2" type="password" placeholder="Type it again" autocomplete="new-password" onkeydown="if(event.key==='Enter')doChangePw()"><button type="button" onclick="tpw(this)">Show</button></div></div>
+ <button class="primary" onclick="doChangePw()">Update password</button></div></div></section>
  </div></main></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
@@ -285,19 +290,21 @@ const nameOf=()=>site.name||"EduUnion Portal";
 const initials=s=>(s||"EU").split(/\s+/).filter(Boolean).map(x=>x[0]).join("").slice(0,2).toUpperCase();
 const link=()=>location.origin==="null"||location.protocol==="file:"?location.href.split("#")[0]+"#student":location.origin+location.pathname+"#student";
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
-function friendly(e){const c=(e&&e.code)||"";return({"auth/email-already-in-use":"That email already has an account. Try signing in.","auth/weak-password":"Use a password of at least 6 characters.","auth/invalid-email":"That email address doesn’t look right.","auth/invalid-credential":"Email or password is not right.","auth/network-request-failed":"No internet connection. Try again.","permission-denied":"Not allowed. Make sure the Firestore rules were published."})[c]||(e&&e.message)||"Something went wrong."}
+function friendly(e){const c=(e&&e.code)||"";return({"auth/email-already-in-use":"That email already has an account. Try signing in.","auth/weak-password":"Use a password of at least 6 characters.","auth/invalid-email":"That email address doesn’t look right.","auth/invalid-credential":"Email or password is not right.","auth/network-request-failed":"No internet connection. Try again.","auth/wrong-password":"Your current password is not right.","auth/too-many-requests":"Too many attempts. Wait a few minutes and try again.","auth/requires-recent-login":"Please sign out, sign in again, then retry.","permission-denied":"Not allowed. Make sure the Firestore rules were published."})[c]||(e&&e.message)||"Something went wrong."}
 async function run(fn){if(busy)return;busy=true;document.body.classList.add("busy");try{await fn()}catch(e){toast(friendly(e))}busy=false;document.body.classList.remove("busy")}
 const readImg=f=>new Promise((ok,no)=>{if(!f)return ok("");if(f.size>300000)return no(Error("That logo is too big. Use one under 300 KB."));const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});
 
 // ---------- data layer: Firebase, or a local preview when no config ----------
 const FLD="Student Information Form";
-let M=null,cur=null;try{M=JSON.parse(localStorage.getItem("demoEdu"))}catch(e){}
+let M=null,cur=null,freshAuth=false;try{M=JSON.parse(localStorage.getItem("demoEdu"))}catch(e){}
 M=M||{site:{name:"",logo:""},form:{title:FLD,instructions:"",extras:""},owner:null,invites:[],profiles:[],responses:[],users:[]};
 const sv=()=>{try{localStorage.setItem("demoEdu",JSON.stringify(M))}catch(e){}};
 const demo={
  async pub(){return{site:M.site,form:M.form,regions:M.regions||null,claimed:!!M.owner}},async saveRegions(r){M.regions=r;sv()},async uid(){return cur},
- async signUp(e,p){if(M.users.find(u=>u.e===e)){const x=Error();x.code="auth/email-already-in-use";throw x}const id="u"+Date.now();M.users.push({id,e,p:btoa(p)});cur=id;sv();return id},
- async signIn(e,p){const u=M.users.find(u=>u.e===e&&u.p===btoa(p));if(!u){const x=Error();x.code="auth/invalid-credential";throw x}cur=u.id},
+ async signUp(e,p){if(M.users.find(u=>u.e===e)){const x=Error();x.code="auth/email-already-in-use";throw x}const id="u"+Date.now();M.users.push({id,e,p:btoa(p)});cur=id;freshAuth=true;sv();return id},
+ async signIn(e,p){const u=M.users.find(u=>u.e===e&&u.p===btoa(p));if(!u){const x=Error();x.code="auth/invalid-credential";throw x}cur=u.id;freshAuth=true},
+ async changePassword(id,c,n){const u=M.users.find(x=>x.id===id);if(!u||u.p!==btoa(c)){const x=Error();x.code="auth/wrong-password";throw x}u.p=btoa(n);sv()},
+ async setSessionKey(id,k){const p=M.profiles.find(x=>x.id===id);if(p){p.sessionKey=k;sv()}},watch(){return()=>{}},
  async signOut(){cur=null},async profile(id){return M.profiles.find(x=>x.id===id)||null},
  async claim(id,name,email){if(M.owner)throw Error("Site already claimed");M.owner=id;M.profiles.push({id,name,email,role:"admin"});sv()},
  async invite(c){return M.invites.find(i=>i.code===c)||null},
@@ -310,7 +317,10 @@ const rows=q=>q.docs.map(d=>({id:d.id,...d.data()}));
 const fb={
  async pub(){const[s,f,o,g]=await Promise.all([fs.doc("meta/site").get(),fs.doc("meta/form").get(),fs.doc("meta/owner").get(),fs.doc("meta/regions").get().catch(()=>({exists:false}))]);return{site:s.exists?s.data():{name:"",logo:""},form:f.exists?f.data():form,regions:g.exists?g.data():null,claimed:o.exists}},async saveRegions(r){await fs.doc("meta/regions").set(r)},
  uid(){return new Promise(r=>{const u=fa.onAuthStateChanged(x=>{u();r(x?x.uid:null)})})},
- async signUp(e,p){return(await fa.createUserWithEmailAndPassword(e,p)).user.uid},async signIn(e,p){await fa.signInWithEmailAndPassword(e,p)},async signOut(){await fa.signOut()},
+ async signUp(e,p){const u=(await fa.createUserWithEmailAndPassword(e,p)).user.uid;freshAuth=true;return u},async signIn(e,p){await fa.signInWithEmailAndPassword(e,p);freshAuth=true},
+ async changePassword(id,c,n){const u=fa.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,c));await u.updatePassword(n)},
+ async setSessionKey(id,k){await fs.doc("profiles/"+id).update({sessionKey:k})},
+ watch(id,cb){return fs.doc("profiles/"+id).onSnapshot(d=>cb(d.exists?(d.data().sessionKey||""):null),()=>{})},async signOut(){await fa.signOut()},
  async profile(id){const d=await fs.doc("profiles/"+id).get();return d.exists?d.data():null},
  async claim(id,name,email){const b=fs.batch();b.set(fs.doc("meta/owner"),{uid:id});b.set(fs.doc("profiles/"+id),{name,email,role:"admin"});await b.commit()},
  async invite(c){const d=await fs.doc("invites/"+c).get();return d.exists?d.data():null},
@@ -332,7 +342,13 @@ addEventListener("hashchange",route);
 function toLogin(){history.pushState(null,"",location.pathname);route()}
 async function loadPublic(){const p=await API.pub();site=p.site;form={...form,...p.form};if(p.regions)regions={...regions,...p.regions};claimed=p.claimed}
 async function loadPrivate(){const x=await API.priv(U);R=x.R;INV=x.INV;EX=x.EX}
-async function enter(){U=null;const id=await API.uid();if(id){const p=await API.profile(id);if(p){U={id,role:p.role,name:p.name,position:p.position,region:p.region};await loadPrivate()}}}
+const SKN=id=>"sessKey_"+id,getSK=id=>{try{return localStorage.getItem(SKN(id))||""}catch(e){return""}},setSK=(id,k)=>{try{localStorage.setItem(SKN(id),k||"")}catch(e){}};
+let unwatch=null;
+function stopWatch(){if(unwatch){try{unwatch()}catch(e){}unwatch=null}}
+function watchSession(){stopWatch();if(!U||U.role!=="admin")return;unwatch=API.watch(U.id,k=>{if(k!==null&&k!==getSK(U.id))kicked()})}
+async function kicked(){stopWatch();try{await API.signOut()}catch(e){}U=null;R=[];INV=[];EX=[];toLogin();toast("Your password was changed on another device. Please sign in again.")}
+async function enter(){U=null;const id=await API.uid();if(id){const p=await API.profile(id);if(p){const pk=p.sessionKey||"";if(freshAuth)setSK(id,pk);else if(pk!==getSK(id)){freshAuth=false;await API.signOut();toast("Your password was changed on another device. Please sign in again.");return}
+  U={id,role:p.role,name:p.name,position:p.position,region:p.region};await loadPrivate()}}freshAuth=false}
 async function boot(){try{await loadPublic();await enter()}catch(e){$("boot").innerHTML=`<div class="panel" style="max-width:420px"><h2>Can’t reach the database</h2><p class="muted">${esc(friendly(e))}</p><button class="primary" onclick="location.reload()">Try again</button></div>`;return}route()}
 
 // ---------- auth ----------
@@ -343,7 +359,19 @@ function doClaim(){run(async()=>{const n=$("assocName").value.trim(),a=$("adminN
 function signIn(){run(async()=>{const e=$("loginEmail").value.trim(),p=$("loginPass").value;if(!e||!p)return toast("Enter your email and password.");
  try{await API.signIn(e,p)}catch(x){return toast("Email or password is not right.")}
  await enter();if(!U){await API.signOut();return toast("This account has no role yet. Ask the IT admin for an invitation.")}curSec="overview";route()})}
-async function logout(){await API.signOut();U=null;R=[];INV=[];EX=[];toLogin()}
+function doChangePw(){run(async()=>{
+ const c=$("pwCur").value,n=$("pwNew").value,n2=$("pwNew2").value;
+ if(!c||!n||!n2)return toast("Fill in all three password fields.");
+ if(n.length<6)return toast("The new password needs at least 6 characters.");
+ if(n!==n2)return toast("The new passwords don’t match.");
+ if(n===c)return toast("Choose a password different from the current one.");
+ try{await API.changePassword(U.id,c,n)}catch(x){return toast(x.code==="auth/wrong-password"||x.code==="auth/invalid-credential"?"Your current password is not right.":friendly(x))}
+ const old=getSK(U.id),k=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");
+ setSK(U.id,k);
+ try{await API.setSessionKey(U.id,k)}catch(x){setSK(U.id,old);["pwCur","pwNew","pwNew2"].forEach(i=>$(i).value="");return toast("Password changed, but other devices could not be signed out right now. Try again from Portal settings.")}
+ ["pwCur","pwNew","pwNew2"].forEach(i=>$(i).value="");
+ toast(DEMO?"Password updated. (Preview mode runs on one device only.)":"Password updated. Every other device has been signed out.")})}
+async function logout(){stopWatch();await API.signOut();U=null;R=[];INV=[];EX=[];toLogin()}
 let ct;function checkInvite(){clearTimeout(ct);const c=$("inviteCode").value.trim().toUpperCase(),o=$("inviteInfo");if(c.length<4){o.innerHTML="";return}
  ct=setTimeout(async()=>{try{const i=await API.invite(c);o.innerHTML=i&&!i.used?`<div class="notice ok">✓ You’re invited as <b>${esc(i.position)}</b> for <b>${esc(i.region)}</b>.</div>`:`<div class="notice bad">That code isn’t valid or was already used.</div>`}catch(e){o.innerHTML=""}},350)}
 function doJoin(){run(async()=>{const c=$("inviteCode").value.trim().toUpperCase(),n=$("execName").value.trim(),e=$("execEmail").value.trim(),p=$("execPass").value;
@@ -353,7 +381,7 @@ function doJoin(){run(async()=>{const c=$("inviteCode").value.trim().toUpperCase
  await API.redeem(id,c,n,e);await enter();history.replaceState(null,"",location.pathname);curSec="overview";route();toast("Welcome aboard, "+n.split(" ")[0]+"!")})}
 
 // ---------- dashboard ----------
-function enterApp(){show("app");$("avatar").textContent=initials(U.name);$("topRole").textContent=U.role==="admin"?"IT Admin":`${U.position||"Executive"} · ${U.region}`;
+function enterApp(){show("app");watchSession();$("avatar").textContent=initials(U.name);$("topRole").textContent=U.role==="admin"?"IT Admin":`${U.position||"Executive"} · ${U.region}`;
  document.querySelectorAll(".adminonly").forEach(e=>e.classList.toggle("hide",U.role!=="admin"));nav(curSec)}
 function nav(id){if(U.role!=="admin"&&["forms","executives","settings"].includes(id))id="overview";curSec=id;
  document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.section===id));renderAll()}
@@ -463,22 +491,22 @@ function submitStudent(){run(async()=>{keep();const ex=parseExtras(form.extras),
 function resetStudent(){openStudent(!!U)}
 // ---------- visual effects ----------
 const GUIDE={
- admin:[["Hi, I’m Nana, your guide!","This portal gathers every student in your association in one place. Here’s a quick tour of what you can do as IT admin."],
+ admin:[["Hi, I’m K Nyarko, your guide!","This portal gathers every student in your association in one place. Here’s a quick tour of what you can do as IT admin."],
   ["Build the student form","Set the title, instructions and extra questions. Full name, sector, college and shirt size are always asked.","forms"],
   ["Share the student link","Copy the student link and post it on WhatsApp. Students need no login: they pick their sector, college and shirt size, then submit.","forms"],
   ["Invite your executives","Create one code, or paste a whole list to invite many at once. Each code fixes a position and a sector, and opens WhatsApp with the message ready. You can edit or remove executives here too.","executives"],
   ["Keep colleges up to date","Add, rename or remove colleges in each sector. Changes show on the student form straight away.","schools"],
   ["Check the records","Search, filter by sector and export to CSV. Edit mistakes, delete test entries, or tick several rows and delete them together.","students"],
-  ["Make it yours","Change the association name and logo any time in Portal settings.","settings"]],
- exec:[["Hi, I’m Nana, your guide!","Welcome to the team! This portal shows you the students from your own sector."],
+  ["Make it yours","Change the association name and logo any time in Portal settings. You can also change your password there, and it signs you out of every other device.","settings"]],
+ exec:[["Hi, I’m K Nyarko, your guide!","Welcome to the team! This portal shows you the students from your own sector."],
   ["Your sector’s students","Every student from your sector who submits the form appears here. Search them, or export the list to CSV for orders and records.","students"],
   ["Colleges in your sector","See all affiliated colleges in your sector and how many students came from each.","schools"],
   ["Need something changed?","Executives view records only. If a record needs fixing or removing, ask the IT admin."]],
- student:[["Hi, I’m Nana!","Let me help you fill this in. It only takes about a minute."],
+ student:[["Hi, I’m K Nyarko!","Let me help you fill this in. It only takes about a minute."],
   ["1. Pick your sector","Tap your sector first. Your list of colleges depends on it."],
   ["2. Choose college and shirt size","Select your college from the list, then tap your shirt size. Answer any extra questions your executives added."],
   ["3. Submit","Check your details, then press Submit. Your information goes straight to your sector’s executives."]],
- guest:[["Hi, I’m Nana, your guide!","This portal helps your association organize students, executives and sectors in one place."],
+ guest:[["Hi, I’m K Nyarko, your guide!","This portal helps your association organize students, executives and sectors in one place."],
   ["I’m a student","Tap “I’m a student: fill my information”. No account is needed. Pick your sector, college and shirt size, then submit."],
   ["I’m an executive","Got an invitation code from the IT admin? Tap “Register as an executive”. Your position and sector are already set by the code."],
   ["I’m the IT admin","The first person to create an account claims the portal. After that, sign in with your email and password to manage everything."]]};
@@ -488,8 +516,8 @@ document.body.insertAdjacentHTML("beforeend",`<button id="guideBtn" class="guide
 <div id="guide" class="guide hide" role="dialog" aria-label="Site guide"><button class="gx" onclick="gToggle()" aria-label="Close">✕</button><div class="gtop"><div class="gbubble"><b id="gTitle"></b><p id="gText"></p><div class="gvrow" id="gVRow"><button class="ghost small" id="gSpeak" onclick="gSpeakBtn()">🔊 Listen</button><button class="ghost small" id="gMute" onclick="gMute()">Auto-read: on</button></div><button id="gGo" class="ghost small hide" onclick="gGo()">Show me</button></div></div><div class="gfoot"><div class="gdots" id="gDots"></div><div><button class="ghost small" id="gPrev" onclick="gStep(-1)">Back</button><button class="primary small" id="gNext" onclick="gStep(1)">Next</button></div></div></div>`);
 const synth=window.speechSynthesis;let gVoice=null,gMuted=false,gSpeaking=false,gTok=0;
 try{gMuted=localStorage.getItem("nanaMuted")==="1"}catch(e){}
-function gPickVoice(){if(!synth)return;const v=synth.getVoices().filter(x=>/^en/i.test(x.lang));
- for(const p of[/Google UK English Female/i,/Samantha|Karen|Serena|Moira|Tessa|Victoria|Fiona/i,/Microsoft.*(Aria|Jenny|Zira|Sonia|Libby|Hazel)/i,/female/i]){const f=v.find(x=>p.test(x.name));if(f){gVoice=f;return}}
+function gPickVoice(){if(!synth)return;const v=synth.getVoices().filter(x=>/^en/i.test(x.lang)&&!/female|zira|hazel|aria|jenny|sonia|libby|samantha|karen|serena|moira|tessa|victoria|fiona|susan|catherine/i.test(x.name));
+ for(const p of[/Google UK English Male/i,/Microsoft.*(Guy|Ryan|Christopher|Eric|Mark|David|George|Ravi)/i,/Daniel|Alex|Aaron|Arthur|Fred|Rishi|Oliver|Thomas/i,/\bmale\b/i]){const f=v.find(x=>p.test(x.name));if(f){gVoice=f;return}}
  gVoice=v[0]||null}
 if(synth){gPickVoice();synth.onvoiceschanged=gPickVoice}
 function gUI(){const b=$("guideBtn");if(!b)return;b.classList.toggle("talk",gSpeaking);
@@ -499,10 +527,10 @@ function gUI(){const b=$("guideBtn");if(!b)return;b.classList.toggle("talk",gSpe
 function gStop(){gTok++;if(synth)synth.cancel();gSpeaking=false;gUI()}
 function gSay(force){if(!synth)return;gStop();if(gMuted&&!force)return;
  const s=GUIDE[gRole()][gi],t=++gTok;
- const txt=(s[0].replace(/^\d+\.\s*/,"")+". "+s[1]).replace(/[“”"]/g,"").replace(/’/g,"'");
+ const txt=(s[0].replace(/^\d+\.\s*/,"")+". "+s[1]).replace(/[“”"]/g,"").replace(/’/g,"'").replace(/\bK Nyarko\b/g,"Kay Nyarko");
  const parts=txt.match(/[^.!?]+[.!?]*\s*/g)||[txt];
  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());
-  if(gVoice){u.voice=gVoice;u.lang=gVoice.lang}else u.lang="en-US";u.rate=1;u.pitch=1.1;
+  if(gVoice){u.voice=gVoice;u.lang=gVoice.lang}else u.lang="en-US";u.rate=1.06;u.pitch=1.3;
   if(i===0)u.onstart=()=>{if(t===gTok){gSpeaking=true;gUI()}};
   if(i===parts.length-1)u.onend=()=>{if(t===gTok){gSpeaking=false;gUI()}};
   u.onerror=()=>{if(t===gTok){gSpeaking=false;gUI()}};
