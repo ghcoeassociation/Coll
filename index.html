@@ -516,24 +516,33 @@ const GUIDE={
 let gi=0,gview="boot";
 const gRole=()=>gview==="student"?"student":(U?U.role:"guest");
 document.body.insertAdjacentHTML("beforeend",`<button id="guideBtn" class="guidebtn" style="display:none" onclick="gToggle()" aria-label="How this site works"><span class="gl">Tap me 👋</span></button>
-<div id="guide" class="guide hide" role="dialog" aria-label="Site guide"><button class="gx" onclick="gToggle()" aria-label="Close">✕</button><div class="gtop"><div class="gbubble"><b id="gTitle"></b><p id="gText"></p><div class="gvrow" id="gVRow"><button class="ghost small" id="gSpeak" onclick="gSpeakBtn()">🔊 Listen</button><button class="ghost small" id="gMute" onclick="gMute()">Auto-read: on</button></div><button id="gGo" class="ghost small hide" onclick="gGo()">Show me</button></div></div><div class="gfoot"><div class="gdots" id="gDots"></div><div><button class="ghost small" id="gPrev" onclick="gStep(-1)">Back</button><button class="primary small" id="gNext" onclick="gStep(1)">Next</button></div></div></div>`);
+<div id="guide" class="guide hide" role="dialog" aria-label="Site guide"><button class="gx" onclick="gToggle()" aria-label="Close">✕</button><div class="gtop"><div class="gbubble"><b id="gTitle"></b><p id="gText"></p><div class="gvrow" id="gVRow"><button class="ghost small" id="gSpeak" onclick="gSpeakBtn()">🔊 Listen</button><button class="ghost small" id="gMute" onclick="gMute()">Auto-read: on</button><button class="ghost small" id="gVoiceBtn" onclick="gNextVoice()">🎙 Change voice</button></div><button id="gGo" class="ghost small hide" onclick="gGo()">Show me</button></div></div><div class="gfoot"><div class="gdots" id="gDots"></div><div><button class="ghost small" id="gPrev" onclick="gStep(-1)">Back</button><button class="primary small" id="gNext" onclick="gStep(1)">Next</button></div></div></div>`);
 const synth=window.speechSynthesis;let gVoice=null,gMuted=false,gSpeaking=false,gTok=0;
 try{gMuted=localStorage.getItem("nanaMuted")==="1"}catch(e){}
-function gPickVoice(){if(!synth)return;const v=synth.getVoices().filter(x=>/^en/i.test(x.lang)&&!/female|zira|hazel|aria|jenny|sonia|libby|samantha|karen|serena|moira|tessa|victoria|fiona|susan|catherine/i.test(x.name));
- for(const p of[/Google UK English Male/i,/Microsoft.*(Guy|Ryan|Christopher|Eric|Mark|David|George|Ravi)/i,/Daniel|Alex|Aaron|Arthur|Fred|Rishi|Oliver|Thomas/i,/\bmale\b/i]){const f=v.find(x=>p.test(x.name));if(f){gVoice=f;return}}
- gVoice=v[0]||null}
+const FEM=/female|zira|hazel|aria|jenny|sonia|libby|samantha|karen|serena|moira|tessa|victoria|fiona|susan|catherine|ezinne|asilia|imani|leah|natasha|clara/i;
+let gList=[];
+function gRank(v){const af=/^en[-_](NG|GH|KE|TZ|ZA|UG)/i.test(v.lang)||/nigeria|ghana|kenya|tanzania|south africa|uganda/i.test(v.name);
+ const order=["NG","GH","KE","TZ","UG","ZA"],m=v.lang.match(/^en[-_]([A-Za-z]{2})/),i=m?order.indexOf(m[1].toUpperCase()):-1;
+ return(af?0:100)+(FEM.test(v.name)?10:0)+(i<0?5:i)}
+function gPickVoice(){if(!synth)return;
+ gList=synth.getVoices().filter(x=>/^en/i.test(x.lang)).sort((x,y)=>gRank(x)-gRank(y));
+ let saved="";try{saved=localStorage.getItem("kVoice")||""}catch(e){}
+ gVoice=gList.find(x=>x.voiceURI===saved)||gList[0]||null;gUI()}
+function gNextVoice(){if(!gList.length)return toast("No other voices are installed on this device.");
+ const i=gList.indexOf(gVoice);gVoice=gList[(i+1)%gList.length];
+ try{localStorage.setItem("kVoice",gVoice.voiceURI)}catch(e){}gSay(true)}
 if(synth){gPickVoice();synth.onvoiceschanged=gPickVoice}
 function gUI(){const b=$("guideBtn");if(!b)return;b.classList.toggle("talk",gSpeaking);
  const sp=$("gSpeak"),mu=$("gMute");if(sp)sp.textContent=gSpeaking?"⏹ Stop":"🔊 Listen";
  if(mu){mu.textContent=gMuted?"Auto-read: off":"Auto-read: on";mu.classList.toggle("on",!gMuted)}
- const r=$("gVRow");if(r)r.classList.toggle("hide",!synth)}
+ const vb=$("gVoiceBtn");if(vb)vb.title=gVoice?gVoice.name+" ("+gVoice.lang+")":"Default voice";const r=$("gVRow");if(r)r.classList.toggle("hide",!synth)}
 function gStop(){gTok++;if(synth)synth.cancel();gSpeaking=false;gUI()}
 function gSay(force){if(!synth)return;gStop();if(gMuted&&!force)return;
  const s=GUIDE[gRole()][gi],t=++gTok;
  const txt=(s[0].replace(/^\d+\.\s*/,"")+". "+s[1]).replace(/[“”"]/g,"").replace(/’/g,"'").replace(/\bK Nyarko\b/g,"Kay Nyarko");
  const parts=txt.match(/[^.!?]+[.!?]*\s*/g)||[txt];
  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());
-  if(gVoice){u.voice=gVoice;u.lang=gVoice.lang}else u.lang="en-US";u.rate=1.06;u.pitch=1.3;
+  if(gVoice){u.voice=gVoice;u.lang=gVoice.lang}else u.lang="en-US";u.rate=1.02;u.pitch=1.2;
   if(i===0)u.onstart=()=>{if(t===gTok){gSpeaking=true;gUI()}};
   if(i===parts.length-1)u.onend=()=>{if(t===gTok){gSpeaking=false;gUI()}};
   u.onerror=()=>{if(t===gTok){gSpeaking=false;gUI()}};
